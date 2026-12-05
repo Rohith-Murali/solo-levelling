@@ -8,6 +8,9 @@ class ProgressionQuest {
     required this.type,
     required this.difficulty,
     required this.primarySkillId,
+    required this.characterXpReward,
+    this.primarySkillName,
+    this.skillXpReward,
     this.goalId,
     this.milestoneId,
     this.statContributions = const [],
@@ -19,6 +22,9 @@ class ProgressionQuest {
   final String type;
   final String difficulty;
   final String? primarySkillId;
+  final int characterXpReward;
+  final String? primarySkillName;
+  final int? skillXpReward;
   final String? goalId;
   final String? milestoneId;
   final List<String> statContributions;
@@ -31,6 +37,9 @@ class ProgressionQuest {
     final type = json['type'];
     final difficulty = json['difficulty'];
     final primarySkillId = json['primarySkillId'];
+    final characterXpReward = json['characterXpReward'];
+    final primarySkillName = json['primarySkillName'];
+    final skillXpReward = json['skillXpReward'];
     final completed = json['completed'];
     if (id is! String ||
         title is! String ||
@@ -38,6 +47,9 @@ class ProgressionQuest {
         (type != 'MAIN' && type != 'SIDE') ||
         difficulty is! String ||
         (primarySkillId != null && primarySkillId is! String) ||
+        characterXpReward is! int ||
+        (primarySkillName != null && primarySkillName is! String) ||
+        (skillXpReward != null && skillXpReward is! int) ||
         completed is! bool) {
       throw const ApiException('The server returned invalid quest data.');
     }
@@ -48,6 +60,9 @@ class ProgressionQuest {
       type: type as String,
       difficulty: difficulty,
       primarySkillId: primarySkillId as String?,
+      characterXpReward: characterXpReward,
+      primarySkillName: primarySkillName as String?,
+      skillXpReward: skillXpReward as int?,
       goalId: json['goalId'] is String ? json['goalId'] as String : null,
       milestoneId: json['milestoneId'] is String
           ? json['milestoneId'] as String

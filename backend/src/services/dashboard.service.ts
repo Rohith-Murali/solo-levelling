@@ -1,8 +1,7 @@
 import { AppError } from "../errors/app-error.js";
 import { defaultProgressionConfig } from "../core/progression/config.js";
 import type { XpTransaction } from "../core/progression/models.js";
-import { xpForLevel } from "../core/progression/resolvers.js";
-import { resolveTitle } from "../core/progression/resolvers.js";
+import { characterXpReward, normalizeQuestDifficulty, resolveTitle, xpForLevel } from "../core/progression/resolvers.js";
 import { User } from "../models/user.model.js";
 import type { CharacterRecord, ProgressionEventRecord } from "../models/user.model.js";
 import { characterAvatars } from "./character-catalog.js";
@@ -11,7 +10,6 @@ const progressionEventTitles: Record<string, string> = {
   QUEST_COMPLETED: "Quest completed",
   CHARACTER_XP_GAINED: "Character XP gained",
   CHARACTER_LEVEL_INCREASED: "Level increased",
-  RANK_PROMOTED: "Rank promoted",
   TITLE_UNLOCKED: "Title unlocked",
   SKILL_ACQUIRED: "Skill acquired",
   SKILL_XP_GAINED: "Skill XP gained",
@@ -80,9 +78,7 @@ function progressionActivity(
         ? `${gainedXp ?? 0} character XP earned.`
         : event.type === "SKILL_XP_GAINED"
           ? `${skill?.name ?? "A skill"} gained ${gainedXp ?? 0} XP.`
-          : event.type === "RANK_PROMOTED"
-            ? `Rank changed to ${String(event.newValue ?? "a new rank")}.`
-            : event.type === "TITLE_UNLOCKED"
+          : event.type === "TITLE_UNLOCKED"
               ? `Unlocked ${String(event.newValue ?? "a new title")}.`
               : event.type === "SKILL_ACQUIRED"
                 ? `${String((event.newValue as { name?: string } | undefined)?.name ?? "A new skill")} is now available.`
@@ -146,7 +142,6 @@ function toDashboard(character: CharacterRecord) {
       name: character.name,
       avatarId: character.avatarId,
       avatarImagePath: avatar?.imagePath ?? null,
-      rank: character.rank,
       title: character.title ?? resolveTitle(character.level),
       level: character.level,
       totalXp,
@@ -162,7 +157,31 @@ function toDashboard(character: CharacterRecord) {
       completedGoalCount: character.goals?.filter((goal) => goal.completed).length ?? 0,
       completedMilestoneCount: character.milestones?.filter((milestone) => milestone.completed).length ?? 0,
     },
-    activeQuests: [],
+    activeQuests: (character.quests ?? [])
+      .filter((quest) => !quest.completed)
+      .map((quest) => {
+        const difficulty = normalizeQuestDifficulty(quest.difficulty);
+        const characterXp = characterXpReward(
+          defaultProgressionConfig.questBaseCharacterXp[difficulty],
+          character.level,
+          defaultProgressionConfig,
+        );
+        const skill = quest.primarySkillId
+          ? (character.skills?.find((candidate) => candidate.id === quest.primarySkillId)
+            ?? (character.startingSkill.id === quest.primarySkillId ? character.startingSkill : undefined))
+          : undefined;
+        return {
+          id: quest.id,
+          title: quest.title,
+          type: quest.type,
+          difficulty: quest.difficulty,
+          characterXpReward: characterXp,
+          primarySkillName: skill?.name ?? null,
+          skillXpReward: quest.primarySkillId
+            ? Math.round(characterXp * defaultProgressionConfig.skillXpMultiplier)
+            : null,
+        };
+      }),
     titleTiers: defaultProgressionConfig.titles.map((title, index, titles) => ({
       name: title.name,
       minimumLevel: title.minimumLevel,

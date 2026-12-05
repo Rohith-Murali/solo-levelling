@@ -22,6 +22,7 @@ class MainShell extends StatefulWidget {
     this.progressionRepository,
     super.key,
   });
+
   final DashboardRepository repository;
   final String? Function() accessTokenProvider;
   final VoidCallback onLogout;
@@ -39,12 +40,12 @@ class _MainShellState extends State<MainShell> {
   DashboardCharacter? _character;
 
   void _select(int index) {
-    if (index != _selectedIndex) {
-      setState(() {
-        _selectedIndex = index;
-        _visitedTabs.add(index);
-      });
-    }
+    if (index < 0 || index > 4 || index == _selectedIndex) return;
+
+    setState(() {
+      _selectedIndex = index;
+      _visitedTabs.add(index);
+    });
   }
 
   void _refreshDashboard() {
@@ -54,6 +55,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final accessToken = widget.accessTokenProvider();
+
     return Scaffold(
       appBar: SystemTopBar(
         character: _character,
@@ -78,14 +80,16 @@ class _MainShellState extends State<MainShell> {
               onViewActivity: () => _select(4),
               onProgressionChanged: _refreshDashboard,
               progressionRepository: widget.progressionRepository,
-              onCharacterLoaded: (character) =>
-                  setState(() => _character = character),
+              onCharacterLoaded: (character) {
+                if (!mounted) return;
+                setState(() => _character = character);
+              },
             )
           else
             const SizedBox.shrink(),
+
           if (_visitedTabs.contains(1))
             GoalsScreen(
-              key: ValueKey<int>(_dashboardRevision),
               repository: widget.progressionRepository,
               dashboardRepository: widget.repository,
               accessToken: accessToken,
@@ -94,6 +98,7 @@ class _MainShellState extends State<MainShell> {
             )
           else
             const SizedBox.shrink(),
+
           if (_visitedTabs.contains(2))
             SkillLibraryScreen(
               dashboardRepository: widget.repository,
@@ -104,6 +109,7 @@ class _MainShellState extends State<MainShell> {
             )
           else
             const SizedBox.shrink(),
+
           if (_visitedTabs.contains(3))
             CharacterStatusScreen(
               repository: widget.repository,
@@ -112,6 +118,7 @@ class _MainShellState extends State<MainShell> {
             )
           else
             const SizedBox.shrink(),
+
           if (_visitedTabs.contains(4))
             ActivityLogScreen(
               repository: widget.repository,
@@ -141,6 +148,7 @@ class _MainShellState extends State<MainShell> {
       );
       return;
     }
+
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => _SystemInfoPage(title: label)),
     );
@@ -149,23 +157,24 @@ class _MainShellState extends State<MainShell> {
 
 class _SystemInfoPage extends StatelessWidget {
   const _SystemInfoPage({required this.title});
+
   final String title;
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title),
-          const SizedBox(height: 10),
-          const Text(
-            'This system module is not connected yet.',
-            textAlign: TextAlign.center,
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title),
+              const SizedBox(height: 10),
+              const Text(
+                'This system module is not connected yet.',
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
