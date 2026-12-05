@@ -242,6 +242,16 @@ class _SettingsProgressionRepository implements ProgressionRepository {
       const ProgressionStructure(goals: [], milestones: [], quests: []);
 
   @override
+  Future<List<LibrarySkill>> loadSkillLibrary(String accessToken) async =>
+      const [
+        LibrarySkill(
+          id: 'fitness',
+          name: 'Fitness',
+          description: 'Build physical health.',
+        ),
+      ];
+
+  @override
   Future<void> createGoal(
     String accessToken, {
     required String title,

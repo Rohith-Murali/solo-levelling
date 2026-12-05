@@ -7,19 +7,23 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/network/api_client.dart';
+import '../../dashboard/domain/dashboard_repository.dart';
 import '../../notifications/notification_service.dart';
 import '../domain/goal_import_parser.dart';
+import '../domain/progression_data.dart';
 import '../domain/progression_repository.dart';
 
 class GoalImportScreen extends StatefulWidget {
   const GoalImportScreen({
     required this.repository,
+    required this.dashboardRepository,
     required this.accessToken,
     this.onImported,
     super.key,
   });
 
   final ProgressionRepository? repository;
+  final DashboardRepository dashboardRepository;
   final String? accessToken;
   final VoidCallback? onImported;
 
@@ -246,13 +250,83 @@ class _GoalImportScreenState extends State<GoalImportScreen> {
     setState(() => _isImporting = true);
     var importedGoals = 0;
     try {
+      final unlockedSkillIds = <String, String>{};
+      final librarySkills = <String, LibrarySkill>{};
+      var tokensRemaining = 0;
+      if (plan.goals.any((goal) => goal.skillName != null)) {
+        final dashboard = await widget.dashboardRepository.load(token);
+        tokensRemaining = dashboard.character.skillUnlockTokens;
+        for (final skill in dashboard.skills) {
+          unlockedSkillIds[skill.name.trim().toLowerCase()] = skill.id;
+        }
+        for (final skill in await repository.loadSkillLibrary(token)) {
+          librarySkills.putIfAbsent(
+            skill.name.trim().toLowerCase(),
+            () => skill,
+          );
+        }
+      }
+
+      Future<String?> resolveSkillId(GoalImportGoal goal) async {
+        final skillName = goal.skillName;
+        if (skillName == null) return goal.primarySkillId;
+        final normalizedName = skillName.trim().toLowerCase();
+        final unlockedId = unlockedSkillIds[normalizedName];
+        if (unlockedId != null) return unlockedId;
+
+        if (tokensRemaining < 1) {
+          await NotificationService.showSkillUnlockUnavailable(
+            context,
+            skillName,
+          );
+          throw const ApiException(
+            'A skill unlock token is required to continue this import.',
+          );
+        }
+
+        final librarySkill = librarySkills[normalizedName];
+        late final String skillId;
+        if (librarySkill != null) {
+          skillId = await repository.acquireSkill(
+            token,
+            skillId: librarySkill.id,
+          );
+        } else {
+          final confirmed = await _confirmCreateSkill(skillName);
+          if (!mounted || !confirmed) return null;
+          skillId = await repository.acquireSkill(
+            token,
+            name: skillName,
+            description: 'Created while importing a goal.',
+            category: 'PERSONAL',
+          );
+        }
+
+        tokensRemaining--;
+        unlockedSkillIds[normalizedName] = skillId;
+        if (!mounted) return null;
+        await NotificationService.showSkillUnlocked(context, skillName);
+        return skillId;
+      }
+
       for (final goal in plan.goals) {
+        final skillId = await resolveSkillId(goal);
+        if (!mounted) return;
+        if (skillId == null) {
+          setState(() {
+            _errorMessage = _partialImportMessage(
+              importedGoals,
+              plan.goals.length,
+              'Import cancelled.',
+            );
+          });
+          return;
+        }
         await repository.createGoal(
           token,
           title: goal.title,
           description: goal.description,
-          primarySkillId: goal.primarySkillId,
-          skillName: goal.skillName,
+          primarySkillId: skillId,
           statContributions: goal.statContributions,
           milestones: goal.toMilestonePayload(),
         );
@@ -298,6 +372,31 @@ class _GoalImportScreenState extends State<GoalImportScreen> {
     } finally {
       if (mounted) setState(() => _isImporting = false);
     }
+  }
+
+  Future<bool> _confirmCreateSkill(String skillName) async {
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            title: const Text('Create missing skill?'),
+            content: Text(
+              '"$skillName" is not in the skill library. Create it using '
+              'one skill unlock token and continue importing?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel import'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Create skill'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
   }
 
   GoalImportPlan? _parseInput() {

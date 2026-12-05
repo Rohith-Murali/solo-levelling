@@ -135,7 +135,7 @@ function progressionCharacterFields(character: CharacterRecord, state: Progressi
 }
 
 function ensureSkillRecord(character: CharacterRecord, skillId: string, name?: string): CharacterRecord["skills"][number] | undefined {
-  const existing = (character.skills ?? []).find((skill) => skill.id === skillId);
+  const existing = fullSkillRecords(character).find((skill) => skill.id === skillId);
   if (existing) return existing;
   const catalog = startingSkills.find((skill) => skill.id === skillId);
   if (catalog) return {
@@ -174,8 +174,15 @@ export function createQuestService() {
       const plain = toPlainCharacterRecord(character);
 
       let primarySkillId = input.primarySkillId?.trim();
+      const skillName = input.skillName?.trim();
+      if (!primarySkillId && skillName) {
+        const existingSkill = fullSkillRecords(plain).find(
+          (skill) => skill.name.trim().toLowerCase() === skillName.toLowerCase(),
+        );
+        if (existingSkill) primarySkillId = existingSkill.id;
+      }
       if (!primarySkillId) {
-        if (!input.skillName?.trim()) throw new AppError(400, "SKILL_REQUIRED", "Choose or create exactly one associated skill.");
+        if (!skillName) throw new AppError(400, "SKILL_REQUIRED", "Choose or create exactly one associated skill.");
         primarySkillId = `custom-${randomUUID()}`;
       }
       const existingSkill = ensureSkillRecord(plain, primarySkillId, input.skillName);

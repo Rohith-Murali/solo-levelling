@@ -239,14 +239,14 @@ class ProgressionApi {
     return _read(data['skills'], LibrarySkill.fromJson);
   }
 
-  Future<void> acquireSkill(
+  Future<String> acquireSkill(
     String token, {
     String? skillId,
     String? name,
     String? description,
     String? category,
   }) async {
-    await _client.postJson(
+    final response = await _client.postJson(
       'skills/acquire',
       body: {
         'skillId': ?skillId,
@@ -256,6 +256,13 @@ class ProgressionApi {
       },
       bearerToken: token,
     );
+    final data = response['data'];
+    final skill = data is Map<String, dynamic> ? data['skill'] : null;
+    final acquiredSkillId = skill is Map<String, dynamic> ? skill['id'] : null;
+    if (acquiredSkillId is! String || acquiredSkillId.isEmpty) {
+      throw const ApiException('The server returned invalid skill data.');
+    }
+    return acquiredSkillId;
   }
 }
 

@@ -24,6 +24,17 @@ class NotificationService {
     message: 'NEW SKILL UNLOCKED\n\n$skillName',
   );
 
+  static Future<void> showSkillUnlockUnavailable(
+    BuildContext context,
+    String skillName,
+  ) => SystemNotification.show(
+    context,
+    icon: Icons.token_outlined,
+    message:
+        'SKILL NOT UNLOCKED\n\n$skillName\n\n'
+        'One skill unlock token is required to continue.',
+  );
+
   static Future<void> showGoalUnlocked(BuildContext context, String title) =>
       SystemNotification.show(
         context,

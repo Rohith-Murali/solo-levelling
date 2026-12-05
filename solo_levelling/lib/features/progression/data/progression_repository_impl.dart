@@ -155,7 +155,7 @@ class ProgressionRepositoryImpl implements ProgressionRepository {
   Future<List<LibrarySkill>> loadSkillLibrary(String token) =>
       api.getSkillLibrary(token);
   @override
-  Future<void> acquireSkill(
+  Future<String> acquireSkill(
     String token, {
     String? skillId,
     String? name,

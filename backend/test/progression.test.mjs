@@ -82,6 +82,61 @@ test("allows creating a goal when four active goals already exist", async () => 
   }
 });
 
+test("reuses an existing skill by name when creating an imported goal", async () => {
+  const originalFindById = User.findById;
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
+  const existingSkill = {
+    id: "custom-running",
+    name: "Running",
+    description: "Build endurance.",
+    category: "PHYSICAL",
+    level: 4,
+    xp: 18,
+    totalXp: 318,
+    acquiredAt: new Date(),
+    acquisitionSource: "CUSTOM",
+    status: "ACTIVE",
+  };
+  let character = createCharacterRecord({ skills: [existingSkill] });
+
+  try {
+    User.findById = () => ({
+      select: async () => ({ character }),
+    });
+    User.findOneAndUpdate = async (_filter, update) => {
+      character = update.$set.character;
+      return { character };
+    };
+
+    const service = createQuestService();
+    const imported = await service.createGoal("user-1", {
+      title: "Build endurance",
+      description: "",
+      skillName: " running ",
+      milestones: [{
+        title: "First week",
+        quests: [{ title: "Complete a run", difficulty: "NORMAL" }],
+      }],
+    });
+
+    assert.equal(imported.goal.primarySkillId, existingSkill.id);
+    assert.equal(imported.quests[0].primarySkillId, existingSkill.id);
+    assert.equal(character.skills.length, 1);
+    assert.equal(character.skills[0].level, 4);
+    assert.equal(character.skills[0].totalXp, 318);
+
+    await service.complete("user-1", imported.quests[0].id);
+
+    assert.equal(character.skills.length, 1);
+    assert.equal(character.skills[0].id, existingSkill.id);
+    assert.equal(character.skills[0].level >= 4, true);
+    assert.ok(character.skills[0].totalXp > 318);
+  } finally {
+    User.findById = originalFindById;
+    User.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
 test("progresses character XP with carryover and independent skill XP", () => {
   const engine = new ProgressionEngine();
   const initial = engine.createInitialState("character-1", skill);

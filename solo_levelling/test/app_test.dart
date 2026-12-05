@@ -807,13 +807,13 @@ class _FakeProgressionRepository implements ProgressionRepository {
   ];
 
   @override
-  Future<void> acquireSkill(
+  Future<String> acquireSkill(
     String accessToken, {
     String? skillId,
     String? name,
     String? description,
     String? category,
-  }) async {}
+  }) async => skillId ?? 'custom-skill';
 }
 
 class _GoalCompletionProgressionRepository extends _FakeProgressionRepository {

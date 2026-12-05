@@ -59,6 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       MaterialPageRoute<void>(
         builder: (_) => GoalImportScreen(
           repository: widget.progressionRepository,
+          dashboardRepository: widget.repository,
           accessToken: widget.accessToken,
           onImported: widget.onImportComplete ?? _loadDashboard,
         ),

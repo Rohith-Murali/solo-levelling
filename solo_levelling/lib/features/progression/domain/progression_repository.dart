@@ -80,7 +80,7 @@ abstract interface class ProgressionRepository {
     List<String> statContributions,
   });
   Future<List<LibrarySkill>> loadSkillLibrary(String accessToken);
-  Future<void> acquireSkill(
+  Future<String> acquireSkill(
     String accessToken, {
     String? skillId,
     String? name,

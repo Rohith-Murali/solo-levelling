@@ -251,10 +251,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _acquireSkill(String skillId) async {
-    await _runProgressionAction(
-      (repository, token) => repository.acquireSkill(token, skillId: skillId),
-      kind: _ProgressionActionKind.skill,
-    );
+    await _runProgressionAction((repository, token) async {
+      await repository.acquireSkill(token, skillId: skillId);
+    }, kind: _ProgressionActionKind.skill);
   }
 
   Future<void> _completeQuest(String questId) async {

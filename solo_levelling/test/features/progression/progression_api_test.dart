@@ -81,7 +81,9 @@ void main() {
         });
         return http.Response(
           jsonEncode({
-            'data': {'skill': {}},
+            'data': {
+              'skill': {'id': 'custom-writing'},
+            },
           }),
           201,
         );
@@ -94,11 +96,14 @@ void main() {
       );
 
       expect((await api.getSkillLibrary('token')).single.id, 'fitness');
-      await api.acquireSkill(
-        'token',
-        name: 'Creative writing',
-        description: 'Practice writing clearly.',
-        category: 'CREATIVE',
+      expect(
+        await api.acquireSkill(
+          'token',
+          name: 'Creative writing',
+          description: 'Practice writing clearly.',
+          category: 'CREATIVE',
+        ),
+        'custom-writing',
       );
       mockClient.close();
     },

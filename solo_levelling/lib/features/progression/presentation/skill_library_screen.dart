@@ -86,9 +86,9 @@ class _SkillLibraryScreenState extends State<SkillLibraryScreen> {
   }
 
   Future<void> _acquireSkill(String skillId) async {
-    await _performAcquisition(
-      (repository, token) => repository.acquireSkill(token, skillId: skillId),
-    );
+    await _performAcquisition((repository, token) async {
+      await repository.acquireSkill(token, skillId: skillId);
+    });
   }
 
   Future<void> _createCustomSkill() async {
@@ -97,14 +97,14 @@ class _SkillLibraryScreenState extends State<SkillLibraryScreen> {
       builder: (context) => const _CreateCustomSkillDialog(),
     );
     if (input == null) return;
-    await _performAcquisition(
-      (repository, token) => repository.acquireSkill(
+    await _performAcquisition((repository, token) async {
+      await repository.acquireSkill(
         token,
         name: input.name,
         description: input.description,
         category: input.category,
-      ),
-    );
+      );
+    });
   }
 
   Future<void> _performAcquisition(
