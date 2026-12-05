@@ -62,6 +62,7 @@ class _SoloLevelingAppState extends State<SoloLevelingApp> {
               );
             }
             return MainShell(
+              user: user,
               repository: widget.dashboardRepository,
               accessTokenProvider: () => widget.authController.accessToken,
               onLogout: widget.authController.logout,

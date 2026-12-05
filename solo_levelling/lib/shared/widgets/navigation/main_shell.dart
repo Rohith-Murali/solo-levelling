@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../features/auth/domain/auth_user.dart';
 import '../../../features/dashboard/domain/dashboard_data.dart';
 import '../../../features/dashboard/domain/dashboard_repository.dart';
 import '../../../features/dashboard/presentation/character_status_screen.dart';
 import '../../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../../features/dashboard/presentation/activity_log_screen.dart';
 import '../../../features/dashboard/presentation/character_titles_screen.dart';
+import '../../../features/settings/presentation/settings_screen.dart';
 import '../../../features/progression/presentation/goals_screen.dart';
 import '../../../features/progression/presentation/skill_library_screen.dart';
 import '../../../features/progression/domain/progression_repository.dart';
@@ -15,6 +17,7 @@ import 'system_top_bar.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({
+    required this.user,
     required this.repository,
     required this.accessTokenProvider,
     required this.onLogout,
@@ -23,9 +26,10 @@ class MainShell extends StatefulWidget {
     super.key,
   });
 
+  final AuthUser user;
   final DashboardRepository repository;
   final String? Function() accessTokenProvider;
-  final VoidCallback onLogout;
+  final Future<void> Function() onLogout;
   final VoidCallback onCharacterRequired;
   final ProgressionRepository? progressionRepository;
 
@@ -143,6 +147,20 @@ class _MainShellState extends State<MainShell> {
           builder: (_) => CharacterTitlesScreen(
             repository: widget.repository,
             accessToken: widget.accessTokenProvider(),
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (label == 'Settings') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SettingsScreen(
+            user: widget.user,
+            repository: widget.repository,
+            accessToken: widget.accessTokenProvider(),
+            onLogout: widget.onLogout,
           ),
         ),
       );

@@ -17,7 +17,7 @@ class SystemDrawer extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onPrimarySelected;
   final ValueChanged<String> onSecondarySelected;
-  final VoidCallback onLogout;
+  final Future<void> Function() onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +137,7 @@ class SystemDrawer extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text('Sign out'),
-              onTap: onLogout,
+              onTap: () => onLogout(),
             ),
           ],
         ),
