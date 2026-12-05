@@ -31,6 +31,20 @@ class NotificationService {
         message: 'GOAL UNLOCKED\n\n$title',
       );
 
+  static Future<void> showGoalImported(
+    BuildContext context, {
+    required String title,
+    required int milestoneCount,
+    required int questCount,
+  }) => SystemNotification.show(
+    context,
+    icon: Icons.flag,
+    message:
+        'GOAL ADDED\n\n$title\n\n'
+        '${_countLabel(milestoneCount, 'MILESTONE')}\n'
+        '${_countLabel(questCount, 'QUEST')}',
+  );
+
   static Future<void> showMilestoneUnlocked(
     BuildContext context,
     String title,
@@ -174,4 +188,7 @@ class NotificationService {
 
     return notifications;
   }
+
+  static String _countLabel(int count, String singular) =>
+      '$count ${count == 1 ? singular : '${singular}S'}';
 }

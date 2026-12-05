@@ -1,0 +1,47 @@
+{
+  "goals": [
+    {
+      "title": "Build a Consistent Fitness Routine",
+      "description": "Develop a sustainable weekly exercise habit and improve overall fitness.",
+      "skillName": "Fitness",
+      "statContributions": [
+        "vitality",
+        "discipline"
+      ],
+      "milestones": [
+        {
+          "title": "Establish a Weekly Routine",
+          "description": "Complete the first two weeks of planned workouts.",
+          "quests": [
+            {
+              "title": "Plan three workouts for the week",
+              "description": "Schedule three realistic workout sessions and prepare the required equipment.",
+              "difficulty": "EASY"
+            },
+            {
+              "title": "Complete the first workout",
+              "description": "Finish one planned workout session.",
+              "difficulty": "NORMAL"
+            }
+          ]
+        },
+        {
+          "title": "Build Endurance",
+          "description": "Gradually increase workout duration and maintain consistency.",
+          "quests": [
+            {
+              "title": "Complete four workouts in one week",
+              "description": "Record four completed workout sessions within a seven-day period.",
+              "difficulty": "HARD"
+            },
+            {
+              "title": "Review progress and adjust the plan",
+              "description": "Review the completed sessions and set a realistic plan for the next week.",
+              "difficulty": "NORMAL"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -56,6 +56,16 @@ class _MainShellState extends State<MainShell> {
     setState(() => _dashboardRevision++);
   }
 
+  void _returnToDashboard() {
+    if (!mounted) return;
+    setState(() {
+      _selectedIndex = 0;
+      _visitedTabs.add(0);
+      _dashboardRevision++;
+    });
+    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
   @override
   Widget build(BuildContext context) {
     final accessToken = widget.accessTokenProvider();
@@ -159,8 +169,10 @@ class _MainShellState extends State<MainShell> {
           builder: (_) => SettingsScreen(
             user: widget.user,
             repository: widget.repository,
+            progressionRepository: widget.progressionRepository,
             accessToken: widget.accessTokenProvider(),
             onLogout: widget.onLogout,
+            onImportComplete: _returnToDashboard,
           ),
         ),
       );

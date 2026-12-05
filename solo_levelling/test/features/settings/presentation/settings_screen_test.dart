@@ -4,9 +4,110 @@ import 'package:solo_levelling/app/theme/app_theme.dart';
 import 'package:solo_levelling/features/auth/domain/auth_user.dart';
 import 'package:solo_levelling/features/dashboard/domain/dashboard_data.dart';
 import 'package:solo_levelling/features/dashboard/domain/dashboard_repository.dart';
+import 'package:solo_levelling/features/progression/domain/progression_data.dart';
+import 'package:solo_levelling/features/progression/domain/progression_repository.dart';
 import 'package:solo_levelling/features/settings/presentation/settings_screen.dart';
 
 void main() {
+  testWidgets('opens the goal import page from settings', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: SettingsScreen(
+          user: const AuthUser(
+            id: 'user-123',
+            email: 'hunter@example.com',
+            hasCharacter: true,
+          ),
+          repository: _SettingsDashboardRepository(),
+          accessToken: 'access-token',
+          onLogout: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Import goals'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Import goals'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('GOALS IMPORT'), findsOneWidget);
+    expect(find.text('Instructions'), findsOneWidget);
+  });
+
+  testWidgets('returns to dashboard after a successful import', (tester) async {
+    late BuildContext rootContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: Builder(
+          builder: (context) {
+            rootContext = context;
+            return Scaffold(
+              body: Column(
+                children: [
+                  const Text('DASHBOARD HOME'),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => SettingsScreen(
+                            user: const AuthUser(
+                              id: 'user-123',
+                              email: 'hunter@example.com',
+                              hasCharacter: true,
+                            ),
+                            repository: _SettingsDashboardRepository(),
+                            progressionRepository:
+                                _SettingsProgressionRepository(),
+                            accessToken: 'access-token',
+                            onLogout: () async {},
+                            onImportComplete: () {
+                              Navigator.of(rootContext)
+                                  .popUntil((route) => route.isFirst);
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('Open settings'),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Import goals'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Import goals'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('goal-import-json')),
+      '{"goals":[{"title":"Imported Goal","skillName":"Focus"}]}',
+    );
+    await tester.tap(find.byKey(const ValueKey('goal-import-submit')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.textContaining('GOAL ADDED'), findsOneWidget);
+    await tester.tap(find.text('ACKNOWLEDGE'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('DASHBOARD HOME'), findsOneWidget);
+    expect(find.text('GOALS IMPORT'), findsNothing);
+  });
+
   testWidgets('shows profile, character, and progression details', (
     tester,
   ) async {
@@ -133,4 +234,24 @@ class _SettingsDashboardRepository implements DashboardRepository {
     ),
     recentActivity: const [],
   );
+}
+
+class _SettingsProgressionRepository implements ProgressionRepository {
+  @override
+  Future<ProgressionStructure> loadStructure(String accessToken) async =>
+      const ProgressionStructure(goals: [], milestones: [], quests: []);
+
+  @override
+  Future<void> createGoal(
+    String accessToken, {
+    required String title,
+    required String description,
+    String? primarySkillId,
+    String? skillName,
+    List<String> statContributions = const [],
+    List<Map<String, Object?>> milestones = const [],
+  }) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

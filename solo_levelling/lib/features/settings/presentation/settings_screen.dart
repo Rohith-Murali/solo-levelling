@@ -6,6 +6,8 @@ import '../../../core/network/api_client.dart';
 import '../../auth/domain/auth_user.dart';
 import '../../dashboard/domain/dashboard_data.dart';
 import '../../dashboard/domain/dashboard_repository.dart';
+import '../../progression/domain/progression_repository.dart';
+import '../../progression/presentation/goal_import_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -13,6 +15,8 @@ class SettingsScreen extends StatefulWidget {
     required this.repository,
     required this.accessToken,
     required this.onLogout,
+    this.progressionRepository,
+    this.onImportComplete,
     super.key,
   });
 
@@ -20,6 +24,8 @@ class SettingsScreen extends StatefulWidget {
   final DashboardRepository repository;
   final String? accessToken;
   final Future<void> Function() onLogout;
+  final ProgressionRepository? progressionRepository;
+  final VoidCallback? onImportComplete;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -46,6 +52,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _isSigningOut = false);
     }
+  }
+
+  Future<void> _openGoalImport() {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GoalImportScreen(
+          repository: widget.progressionRepository,
+          accessToken: widget.accessToken,
+          onImported: widget.onImportComplete ?? _loadDashboard,
+        ),
+      ),
+    );
   }
 
   Future<void> _loadDashboard() async {
@@ -151,6 +169,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _ProgressionStatsGrid(statistics: dashboard.statistics),
             ],
             const SizedBox(height: 20),
+            _SettingsHeading(title: 'DATA MANAGEMENT'),
+            const SizedBox(height: 10),
+            _ImportGoalsCard(onTap: _openGoalImport),
+            const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: _isSigningOut ? null : _signOut,
               icon: _isSigningOut
@@ -172,6 +194,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+}
+
+class _ImportGoalsCard extends StatelessWidget {
+  const _ImportGoalsCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surface,
+    borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.file_upload_outlined, color: AppColors.accent),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Import goals',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'Add goals, milestones, and quests from JSON.',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: AppColors.textSecondary),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _ProfileCard extends StatelessWidget {
