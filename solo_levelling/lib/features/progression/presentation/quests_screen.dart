@@ -66,14 +66,79 @@ class _QuestsScreenState extends State<QuestsScreen> {
         .toList(growable: false);
 
     return Scaffold(
-      // appBar: AppBar(
-      //   title: Text(widget.goal.title),
-      //   leading: IconButton(
-      //     tooltip: 'Back',
-      //     onPressed: widget.onBack ?? () => Navigator.pop(context),
-      //     icon: const Icon(Icons.arrow_back),
-      //   ),
-      // ),
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleSpacing: 8,
+        leadingWidth: 56,
+        flexibleSpace: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xF0122C50),
+                AppColors.surface,
+                AppColors.background,
+              ],
+            ),
+            border: Border(
+              bottom: BorderSide(
+                color: AppColors.accent.withValues(alpha: 0.5),
+              ),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primaryGlow.withValues(alpha: 0.12),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+        ),
+        title: Text(
+          widget.goal.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.4,
+          ),
+        ),
+        leading: IconButton(
+          tooltip: 'Back',
+          onPressed: widget.onBack ?? () => Navigator.pop(context),
+          padding: EdgeInsets.zero,
+          style: IconButton.styleFrom(
+            foregroundColor: AppColors.accent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          icon: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xCC12345A), Color(0x9908142B)],
+              ),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.accent.withValues(alpha: 0.75),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.accent.withValues(alpha: 0.18),
+                  blurRadius: 10,
+                ),
+              ],
+            ),
+            child: const Icon(Icons.arrow_back, size: 18),
+          ),
+        ),
+      ),
       body: RefreshIndicator(
         onRefresh: widget.onRefresh,
         child: ListView(
@@ -360,13 +425,13 @@ class _MilestoneCard extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            if (canComplete) 
-            Align(
-              child: FilledButton(
-                onPressed: onCompleteMilestone,
-                child: const Text('Complete milestone'),
+            if (canComplete)
+              Align(
+                child: FilledButton(
+                  onPressed: onCompleteMilestone,
+                  child: const Text('Complete milestone'),
+                ),
               ),
-            ),
             const Spacer(),
             Align(
               child: Row(
@@ -458,7 +523,11 @@ class _QuestCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 Text(
                   quest.type == 'MAIN' ? 'MAIN QUEST' : 'SIDE QUEST',
@@ -469,7 +538,6 @@ class _QuestCard extends StatelessWidget {
                     letterSpacing: 1,
                   ),
                 ),
-                const Spacer(),
                 Text(
                   quest.difficulty,
                   style: const TextStyle(
@@ -480,14 +548,17 @@ class _QuestCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 2),
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 Text(
                   quest.title,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                const Spacer(),
                 Text(
                   quest.completed ? 'COMPLETED' : 'ACTIVE',
                   style: const TextStyle(
@@ -545,7 +616,11 @@ class _QuestDetails extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
           children: [
             Text(
               quest.type == 'MAIN' ? 'MAIN QUEST' : 'SIDE QUEST',
@@ -556,7 +631,6 @@ class _QuestDetails extends StatelessWidget {
                 letterSpacing: 1,
               ),
             ),
-            const Spacer(),
             Text(
               quest.difficulty,
               style: const TextStyle(
@@ -572,14 +646,17 @@ class _QuestDetails extends StatelessWidget {
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 3),
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
           children: [
             Text(
               quest.title,
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
-            const Spacer(),
             Text(
               quest.completed ? 'COMPLETED' : 'ACTIVE',
               style: const TextStyle(
@@ -604,41 +681,38 @@ class _QuestDetails extends StatelessWidget {
         ),
 
         const SizedBox(height: 10),
-        Row(
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 4,
+          runSpacing: 4,
           children: [
-            if (!quest.completed) ...[
-              const SizedBox(height: 4),
-              Align(
-                child: FilledButton(
-                  onPressed: onComplete,
-                  child: const Text('Complete quest'),
+            if (!quest.completed)
+              FilledButton(
+                onPressed: onComplete,
+                child: const Text('Complete quest'),
+              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Edit quest',
+                  onPressed: onEdit,
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    size: 16,
+                    color: AppColors.accent,
+                  ),
                 ),
-              ),
-            ],
-            Align(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Edit quest',
-                    onPressed: onEdit,
-                    icon: const Icon(
-                      Icons.edit_outlined,
-                      size: 16,
-                      color: AppColors.accent,
-                    ),
+                IconButton(
+                  tooltip: 'Delete quest',
+                  onPressed: onDelete,
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: 16,
+                    color: Colors.redAccent,
                   ),
-                  IconButton(
-                    tooltip: 'Delete quest',
-                    onPressed: onDelete,
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      size: 16,
-                      color: Colors.redAccent,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
