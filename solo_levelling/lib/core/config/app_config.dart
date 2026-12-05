@@ -3,7 +3,8 @@ import 'package:flutter/foundation.dart';
 abstract final class AppConfig {
   static const apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:3000/api/',
+    // defaultValue: 'http://localhost:3000/api/',
+    defaultValue: 'http://192.168.220.38:3000/api/',
   );
 
   static void validate() {

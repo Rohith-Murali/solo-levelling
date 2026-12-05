@@ -30,7 +30,7 @@ async function startServer(): Promise<void> {
 
       server.once("listening", onListening);
       server.once("error", onError);
-      server.listen(config.PORT);
+      server.listen(config.PORT, '0.0.0.0');
     });
   } catch (error) {
     await disconnectFromDatabase();
