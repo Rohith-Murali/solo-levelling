@@ -172,8 +172,6 @@ export function createQuestService() {
       const user = await User.findById(userId).select("character");
       const character = requireCharacter(user);
       const plain = toPlainCharacterRecord(character);
-      const activeCount = (plain.goals ?? []).filter((goal) => goal.status === "ACTIVE" || (!goal.status && !goal.completed)).length;
-      if (activeCount >= 4) throw new AppError(409, "ACTIVE_GOAL_LIMIT", "Maximum 4 active goals are allowed.");
 
       let primarySkillId = input.primarySkillId?.trim();
       if (!primarySkillId) {

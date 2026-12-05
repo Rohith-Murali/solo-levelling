@@ -28,8 +28,6 @@ class GoalImportScreen extends StatefulWidget {
 }
 
 class _GoalImportScreenState extends State<GoalImportScreen> {
-  static const _maximumActiveGoals = 4;
-
   final _jsonController = TextEditingController();
   bool _isPickingFile = false;
   bool _isImporting = false;
@@ -248,24 +246,6 @@ class _GoalImportScreenState extends State<GoalImportScreen> {
     setState(() => _isImporting = true);
     var importedGoals = 0;
     try {
-      final structure = await repository.loadStructure(token);
-      final activeGoals = structure.goals
-          .where(
-            (goal) =>
-                goal.status == 'ACTIVE' ||
-                (goal.status.isEmpty && !goal.completed),
-          )
-          .length;
-      final availableGoalSlots = _maximumActiveGoals - activeGoals;
-      if (plan.goals.length > availableGoalSlots) {
-        setState(() {
-          _errorMessage =
-              'This account has room for $availableGoalSlots more active goals. '
-              'The import contains ${plan.goals.length}; no goals were added.';
-        });
-        return;
-      }
-
       for (final goal in plan.goals) {
         await repository.createGoal(
           token,
@@ -636,7 +616,7 @@ class _GoalImportScreenState extends State<GoalImportScreen> {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'Imported goals are created as active goals. The account supports up to four active goals.',
+                    'Goals imported from this file are created as active goals.',
                     style: TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 12,

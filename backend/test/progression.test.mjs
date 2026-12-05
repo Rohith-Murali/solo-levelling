@@ -45,6 +45,43 @@ function createCharacterRecord(overrides = {}) {
   };
 }
 
+test("allows creating a goal when four active goals already exist", async () => {
+  const originalFindById = User.findById;
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
+  const goals = Array.from({ length: 4 }, (_, index) => ({
+    id: `goal-${index + 1}`,
+    title: `Goal ${index + 1}`,
+    description: "",
+    primarySkillId: "focus",
+    milestoneIds: [],
+    completed: false,
+    status: "ACTIVE",
+  }));
+  let character = createCharacterRecord({ goals });
+
+  try {
+    User.findById = () => ({
+      select: async () => ({ character }),
+    });
+    User.findOneAndUpdate = async (_filter, update) => {
+      character = update.$set.character;
+      return { character };
+    };
+
+    const result = await createQuestService().createGoal("user-1", {
+      title: "Fifth goal",
+      description: "",
+      primarySkillId: "focus",
+    });
+
+    assert.equal(result.goal.title, "Fifth goal");
+    assert.equal(character.goals.length, 5);
+  } finally {
+    User.findById = originalFindById;
+    User.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
 test("progresses character XP with carryover and independent skill XP", () => {
   const engine = new ProgressionEngine();
   const initial = engine.createInitialState("character-1", skill);
