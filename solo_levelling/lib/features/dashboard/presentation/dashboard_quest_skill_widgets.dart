@@ -196,14 +196,18 @@ class _QuestCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 2),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Text(
                 quest.title,
+                softWrap: true,
                 style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                    ?.copyWith(fontWeight: FontWeight.w700, fontSize: 14),
               ),
-              const Spacer(),
               Text(
                 quest.completed ? 'COMPLETED' : 'ACTIVE',
                 style: const TextStyle(

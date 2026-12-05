@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:solo_levelling/app/app.dart';
 import 'package:solo_levelling/app/theme/app_colors.dart';
+import 'package:solo_levelling/app/theme/app_theme.dart';
 import 'package:solo_levelling/core/network/api_client.dart';
 import 'package:solo_levelling/core/navigation/navigation_config.dart';
 import 'package:solo_levelling/features/auth/application/auth_controller.dart';
@@ -15,6 +16,7 @@ import 'package:solo_levelling/features/character/domain/character_options.dart'
 import 'package:solo_levelling/features/character/domain/character_repository.dart';
 import 'package:solo_levelling/features/dashboard/domain/dashboard_data.dart';
 import 'package:solo_levelling/features/dashboard/domain/dashboard_repository.dart';
+import 'package:solo_levelling/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:solo_levelling/features/progression/domain/progression_data.dart';
 import 'package:solo_levelling/features/progression/domain/progression_repository.dart';
 import 'package:solo_levelling/features/progression/presentation/goals_screen.dart';
@@ -275,6 +277,96 @@ void main() {
 
     await tester.tap(find.text('Dashboard'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('long goal titles wrap at a smaller size on narrow screens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const title =
+        'Build a sustainable weekly exercise habit and improve overall fitness';
+    final progressionRepository = _FakeProgressionRepository()
+      ..goals = const [
+        ProgressionGoal(
+          id: 'goal-1',
+          title: title,
+          description: '',
+          primarySkillId: 'focus',
+          milestoneIds: [],
+          completed: false,
+          status: 'ACTIVE',
+        ),
+      ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: GoalsScreen(
+          repository: progressionRepository,
+          dashboardRepository: _FakeDashboardRepository(),
+          accessToken: 'access-token',
+          isActive: true,
+          onDataChanged: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final titleWidget = tester.widget<Text>(find.text(title));
+    expect(titleWidget.softWrap, isTrue);
+    expect(titleWidget.style?.fontSize, lessThan(14));
+    expect(tester.getSize(find.text(title)).height, greaterThan(14));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dashboard quest details wrap long titles on narrow screens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const title =
+        'Prepare the complete presentation and rehearse the final project demo';
+    final progressionRepository = _FakeProgressionRepository()
+      ..quests = const [
+        ProgressionQuest(
+          id: 'quest-1',
+          title: title,
+          description: 'Prepare and present the finished project.',
+          type: 'SIDE',
+          difficulty: 'HARD',
+          primarySkillId: null,
+          characterXpReward: 20,
+          completed: false,
+        ),
+      ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: DashboardScreen(
+          repository: _FakeDashboardRepository(),
+          accessToken: 'access-token',
+          onCharacterRequired: () {},
+          progressionRepository: progressionRepository,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text(title).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('QUEST DETAILS'), findsOneWidget);
+    expect(find.text(title), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 

@@ -937,9 +937,10 @@ class _GoalCard extends StatelessWidget {
               children: [
                 Text(
                   goal.title,
+                  softWrap: true,
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 14,
+                    fontSize: 12,
                   ),
                 ),
                 if (goal.description.isNotEmpty)
