@@ -7,25 +7,57 @@ import 'package:solo_levelling/features/dashboard/domain/dashboard_repository.da
 import 'package:solo_levelling/features/progression/domain/progression_data.dart';
 import 'package:solo_levelling/features/progression/domain/progression_repository.dart';
 import 'package:solo_levelling/features/settings/presentation/settings_screen.dart';
+import 'package:solo_levelling/shared/widgets/navigation/system_page_frame.dart';
 
 void main() {
   testWidgets('opens the goal import page from settings', (tester) async {
+    Widget wrapWithSystemNavigation(Widget child) => SystemPageFrame(
+      character: null,
+      selectedIndex: 0,
+      onPrimarySelected: (_) {},
+      onSecondarySelected: (_) {},
+      onLogout: () async {},
+      child: child,
+    );
+
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
-        home: SettingsScreen(
-          user: const AuthUser(
-            id: 'user-123',
-            email: 'hunter@example.com',
-            hasCharacter: true,
+        home: wrapWithSystemNavigation(
+          SettingsScreen(
+            user: const AuthUser(
+              id: 'user-123',
+              email: 'hunter@example.com',
+              hasCharacter: true,
+            ),
+            repository: _SettingsDashboardRepository(),
+            accessToken: 'access-token',
+            onLogout: () async {},
+            wrapWithSystemNavigation: wrapWithSystemNavigation,
           ),
-          repository: _SettingsDashboardRepository(),
-          accessToken: 'access-token',
-          onLogout: () async {},
         ),
       ),
     );
     await tester.pumpAndSettle();
+
+    expect(find.byType(SystemPageFrame), findsOneWidget);
+    expect(find.byTooltip('Open menu'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Open menu'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('NAVIGATION'), findsOneWidget);
+    final drawer = find.byType(Drawer);
+    final dashboardItem = find.descendant(
+      of: drawer,
+      matching: find.text('Dashboard'),
+    );
+    expect(dashboardItem, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(dashboardItem);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     await tester.scrollUntilVisible(
       find.text('Import goals'),
@@ -37,6 +69,13 @@ void main() {
 
     expect(find.text('GOALS IMPORT'), findsOneWidget);
     expect(find.text('Instructions'), findsOneWidget);
+    expect(find.byType(SystemPageFrame), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byTooltip('Open menu'), findsOneWidget);
   });
 
   testWidgets('returns to dashboard after a successful import', (tester) async {

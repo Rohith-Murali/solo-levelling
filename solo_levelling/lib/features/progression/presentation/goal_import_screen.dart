@@ -12,6 +12,7 @@ import '../../notifications/notification_service.dart';
 import '../domain/goal_import_parser.dart';
 import '../domain/progression_data.dart';
 import '../domain/progression_repository.dart';
+import '../../../shared/widgets/navigation/system_page_app_bar.dart';
 
 class GoalImportScreen extends StatefulWidget {
   const GoalImportScreen({
@@ -421,12 +422,8 @@ class _GoalImportScreenState extends State<GoalImportScreen> {
     final repositoryAvailable = widget.repository != null;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Import goals'),
-        backgroundColor: AppColors.surface,
-        shape: Border(
-          bottom: BorderSide(color: AppColors.accent.withValues(alpha: .45)),
-        ),
+      appBar: SystemPageAppBar(
+        title: 'Import goals',
         actions: [
           TextButton.icon(
             onPressed: _isImporting ? null : _showInstructions,

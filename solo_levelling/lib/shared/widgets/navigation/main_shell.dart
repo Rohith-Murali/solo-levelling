@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/app_colors.dart';
 import '../../../features/auth/domain/auth_user.dart';
 import '../../../features/dashboard/domain/dashboard_data.dart';
 import '../../../features/dashboard/domain/dashboard_repository.dart';
@@ -11,9 +12,8 @@ import '../../../features/settings/presentation/settings_screen.dart';
 import '../../../features/progression/presentation/goals_screen.dart';
 import '../../../features/progression/presentation/skill_library_screen.dart';
 import '../../../features/progression/domain/progression_repository.dart';
-import 'system_bottom_nav.dart';
-import 'system_drawer.dart';
-import 'system_top_bar.dart';
+import 'system_page_frame.dart';
+import 'system_page_app_bar.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({
@@ -66,23 +66,36 @@ class _MainShellState extends State<MainShell> {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
+  void _selectFromSecondary(int index) {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _select(index);
+  }
+
+  void _showSecondaryFromSecondary(String label) {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _showSecondary(label);
+  }
+
+  Widget _withSystemNavigation(Widget child) => SystemPageFrame(
+    character: _character,
+    selectedIndex: _selectedIndex,
+    onPrimarySelected: _selectFromSecondary,
+    onSecondarySelected: _showSecondaryFromSecondary,
+    onLogout: widget.onLogout,
+    child: child,
+  );
+
   @override
   Widget build(BuildContext context) {
     final accessToken = widget.accessTokenProvider();
 
-    return Scaffold(
-      appBar: SystemTopBar(
-        character: _character,
-        onCharacterTap: () => _select(3),
-      ),
-      drawer: SystemDrawer(
-        character: _character,
-        selectedIndex: _selectedIndex,
-        onPrimarySelected: _select,
-        onSecondarySelected: _showSecondary,
-        onLogout: widget.onLogout,
-      ),
-      body: IndexedStack(
+    return SystemPageFrame(
+      character: _character,
+      selectedIndex: _selectedIndex,
+      onPrimarySelected: _select,
+      onSecondarySelected: _showSecondary,
+      onLogout: widget.onLogout,
+      child: IndexedStack(
         index: _selectedIndex,
         children: [
           if (_visitedTabs.contains(0))
@@ -143,10 +156,6 @@ class _MainShellState extends State<MainShell> {
             const SizedBox.shrink(),
         ],
       ),
-      bottomNavigationBar: SystemBottomNav(
-        selectedIndex: _selectedIndex,
-        onSelected: _select,
-      ),
     );
   }
 
@@ -154,9 +163,11 @@ class _MainShellState extends State<MainShell> {
     if (label == 'Character Titles') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => CharacterTitlesScreen(
-            repository: widget.repository,
-            accessToken: widget.accessTokenProvider(),
+          builder: (_) => _withSystemNavigation(
+            CharacterTitlesScreen(
+              repository: widget.repository,
+              accessToken: widget.accessTokenProvider(),
+            ),
           ),
         ),
       );
@@ -166,13 +177,16 @@ class _MainShellState extends State<MainShell> {
     if (label == 'Settings') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => SettingsScreen(
-            user: widget.user,
-            repository: widget.repository,
-            progressionRepository: widget.progressionRepository,
-            accessToken: widget.accessTokenProvider(),
-            onLogout: widget.onLogout,
-            onImportComplete: _returnToDashboard,
+          builder: (_) => _withSystemNavigation(
+            SettingsScreen(
+              user: widget.user,
+              repository: widget.repository,
+              progressionRepository: widget.progressionRepository,
+              accessToken: widget.accessTokenProvider(),
+              onLogout: widget.onLogout,
+              onImportComplete: _returnToDashboard,
+              wrapWithSystemNavigation: _withSystemNavigation,
+            ),
           ),
         ),
       );
@@ -180,7 +194,9 @@ class _MainShellState extends State<MainShell> {
     }
 
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => _SystemInfoPage(title: label)),
+      MaterialPageRoute<void>(
+        builder: (_) => _withSystemNavigation(_SystemInfoPage(title: label)),
+      ),
     );
   }
 }
@@ -191,20 +207,24 @@ class _SystemInfoPage extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(title),
-              const SizedBox(height: 10),
-              const Text(
-                'This system module is not connected yet.',
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    appBar: SystemPageAppBar(title: title),
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title),
+            const SizedBox(height: 10),
+            const Text(
+              'This system module is not connected yet.',
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

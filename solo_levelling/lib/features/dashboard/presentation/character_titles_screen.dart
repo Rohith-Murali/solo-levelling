@@ -5,6 +5,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/network/api_client.dart';
 import '../domain/dashboard_data.dart';
 import '../domain/dashboard_repository.dart';
+import '../../../shared/widgets/navigation/system_page_app_bar.dart';
 
 class CharacterTitlesScreen extends StatefulWidget {
   const CharacterTitlesScreen({
@@ -65,7 +66,7 @@ class _CharacterTitlesScreenState extends State<CharacterTitlesScreen> {
   Widget build(BuildContext context) {
     final data = _data;
     return Scaffold(
-      appBar: AppBar(title: const Text('CHARACTER TITLES')),
+      appBar: const SystemPageAppBar(title: 'CHARACTER TITLES'),
       body: RefreshIndicator(
         onRefresh: _load,
         color: AppColors.accent,

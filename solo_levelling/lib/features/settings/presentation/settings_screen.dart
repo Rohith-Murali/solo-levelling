@@ -8,6 +8,7 @@ import '../../dashboard/domain/dashboard_data.dart';
 import '../../dashboard/domain/dashboard_repository.dart';
 import '../../progression/domain/progression_repository.dart';
 import '../../progression/presentation/goal_import_screen.dart';
+import '../../../shared/widgets/navigation/system_page_app_bar.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -17,6 +18,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onLogout,
     this.progressionRepository,
     this.onImportComplete,
+    this.wrapWithSystemNavigation,
     super.key,
   });
 
@@ -26,6 +28,7 @@ class SettingsScreen extends StatefulWidget {
   final Future<void> Function() onLogout;
   final ProgressionRepository? progressionRepository;
   final VoidCallback? onImportComplete;
+  final Widget Function(Widget child)? wrapWithSystemNavigation;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -55,14 +58,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _openGoalImport() {
+    final importScreen = GoalImportScreen(
+      repository: widget.progressionRepository,
+      dashboardRepository: widget.repository,
+      accessToken: widget.accessToken,
+      onImported: widget.onImportComplete ?? _loadDashboard,
+    );
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => GoalImportScreen(
-          repository: widget.progressionRepository,
-          dashboardRepository: widget.repository,
-          accessToken: widget.accessToken,
-          onImported: widget.onImportComplete ?? _loadDashboard,
-        ),
+        builder: (_) =>
+            widget.wrapWithSystemNavigation?.call(importScreen) ?? importScreen,
       ),
     );
   }
@@ -112,11 +117,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Settings'),
-        backgroundColor: AppColors.surface,
-        shape: const Border(bottom: BorderSide(color: AppColors.border)),
-      ),
+      appBar: const SystemPageAppBar(title: 'Settings'),
       body: RefreshIndicator(
         onRefresh: _loadDashboard,
         color: AppColors.accent,

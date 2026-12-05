@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../shared/widgets/holographic_dialog.dart';
+import '../../../shared/widgets/navigation/system_page_app_bar.dart';
 import '../domain/progression_data.dart';
 
 enum QuestFilter { active, completed, all }
@@ -66,78 +67,9 @@ class _QuestsScreenState extends State<QuestsScreen> {
         .toList(growable: false);
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        titleSpacing: 8,
-        leadingWidth: 56,
-        flexibleSpace: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xF0122C50),
-                AppColors.surface,
-                AppColors.background,
-              ],
-            ),
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.accent.withValues(alpha: 0.5),
-              ),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primaryGlow.withValues(alpha: 0.12),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-        ),
-        title: Text(
-          widget.goal.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.4,
-          ),
-        ),
-        leading: IconButton(
-          tooltip: 'Back',
-          onPressed: widget.onBack ?? () => Navigator.pop(context),
-          padding: EdgeInsets.zero,
-          style: IconButton.styleFrom(
-            foregroundColor: AppColors.accent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          icon: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xCC12345A), Color(0x9908142B)],
-              ),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: AppColors.accent.withValues(alpha: 0.75),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.accent.withValues(alpha: 0.18),
-                  blurRadius: 10,
-                ),
-              ],
-            ),
-            child: const Icon(Icons.arrow_back, size: 18),
-          ),
-        ),
+      appBar: SystemPageAppBar(
+        title: widget.goal.title,
+        onBack: widget.onBack ?? () => Navigator.pop(context),
       ),
       body: RefreshIndicator(
         onRefresh: widget.onRefresh,
