@@ -123,6 +123,37 @@ void main() {
     );
   });
 
+  testWidgets('shows a server-unavailable state and retries restoration', (
+    tester,
+  ) async {
+    final repository = _UnavailableThenAvailableAuthRepository();
+    final controller = AuthController(repository);
+    await tester.pumpWidget(
+      SoloLevelingApp(
+        authController: controller,
+        characterRepository: _FakeCharacterRepository(),
+        dashboardRepository: _FakeDashboardRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('SERVER UNAVAILABLE'), findsOneWidget);
+    expect(
+      find.text(
+        'Unable to connect to the server. Check your connection and try again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('SYSTEM ACCESS'), findsNothing);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(repository.restoreAttempts, 2);
+    expect(find.text('SYSTEM ACCESS'), findsOneWidget);
+    expect(find.text('SERVER UNAVAILABLE'), findsNothing);
+  });
+
   testWidgets('new account completes character creation before dashboard', (
     tester,
   ) async {
@@ -557,6 +588,19 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async {}
+}
+
+class _UnavailableThenAvailableAuthRepository extends _FakeAuthRepository {
+  int restoreAttempts = 0;
+
+  @override
+  Future<AuthUser?> restoreSession() async {
+    restoreAttempts++;
+    if (restoreAttempts == 1) {
+      throw const ApiException('Unable to reach the server.');
+    }
+    return null;
+  }
 }
 
 class _FakeCharacterRepository implements CharacterRepository {

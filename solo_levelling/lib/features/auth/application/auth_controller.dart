@@ -5,7 +5,7 @@ import '../../../core/logging/app_logger.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
 
-enum AuthStatus { initializing, signedOut, signedIn }
+enum AuthStatus { initializing, signedOut, signedIn, serverUnavailable }
 
 class AuthState {
   const AuthState({
@@ -45,6 +45,7 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> restoreSession() async {
+    _setState(const AuthState(status: AuthStatus.initializing));
     try {
       final user = await _repository.restoreSession();
       _setState(
@@ -54,7 +55,12 @@ class AuthController extends ChangeNotifier {
       );
     } on ApiException catch (error) {
       _setState(
-        AuthState(status: AuthStatus.signedOut, errorMessage: error.message),
+        error.statusCode == null || error.statusCode! >= 500
+            ? const AuthState(status: AuthStatus.serverUnavailable)
+            : AuthState(
+                status: AuthStatus.signedOut,
+                errorMessage: error.message,
+              ),
       );
     } catch (error, stackTrace) {
       _reportUnexpectedError(error, stackTrace);

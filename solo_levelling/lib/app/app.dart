@@ -8,6 +8,7 @@ import '../features/character/presentation/character_creation_screen.dart';
 import '../features/dashboard/domain/dashboard_repository.dart';
 import '../features/progression/domain/progression_repository.dart';
 import '../shared/widgets/navigation/main_shell.dart';
+import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 
 class SoloLevelingApp extends StatefulWidget {
@@ -52,6 +53,12 @@ class _SoloLevelingAppState extends State<SoloLevelingApp> {
             );
           }
 
+          if (state.status == AuthStatus.serverUnavailable) {
+            return _ServerUnavailableScreen(
+              onRetry: widget.authController.restoreSession,
+            );
+          }
+
           final user = state.user;
           if (state.status == AuthStatus.signedIn && user != null) {
             if (!user.hasCharacter) {
@@ -88,4 +95,50 @@ class _SoloLevelingAppState extends State<SoloLevelingApp> {
       ),
     );
   }
+}
+
+class _ServerUnavailableScreen extends StatelessWidget {
+  const _ServerUnavailableScreen({required this.onRetry});
+
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    body: SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.wifi_off, color: AppColors.accent, size: 44),
+              const SizedBox(height: 18),
+              Text(
+                'SERVER UNAVAILABLE',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Unable to connect to the server. Check your connection and try again.',
+                style: TextStyle(color: AppColors.textSecondary),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 22),
+              OutlinedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
