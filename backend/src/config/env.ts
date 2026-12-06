@@ -19,22 +19,14 @@ const EnvironmentSchema = z
     const origins = config.CORS_ORIGINS.split(",")
       .map((origin) => origin.trim())
       .filter(Boolean);
-    if (origins.length === 0) {
-      context.addIssue({
-        code: "custom",
-        path: ["CORS_ORIGINS"],
-        message: "must contain at least one origin in production",
-      });
-      return;
-    }
 
     for (const origin of origins) {
       const parsed = URL.parse(origin);
-      if (!parsed || parsed.protocol !== "https:" || !parsed.host) {
+      if (!parsed || parsed.protocol !== "https:" || !parsed.host || parsed.origin !== origin) {
         context.addIssue({
           code: "custom",
           path: ["CORS_ORIGINS"],
-          message: "production origins must use HTTPS",
+          message: "production origins must be HTTPS origins without a path",
         });
         break;
       }

@@ -14,7 +14,9 @@ npm run dev
 
 Set `MONGODB_URI` and a unique `JWT_SECRET` of at least 32 bytes in `.env`. `CORS_ORIGINS` accepts a comma-separated allowlist; in development, HTTP origins on `localhost`, `127.0.0.1`, and `[::1]` are also allowed so local web clients can use dynamic ports. Do not commit `.env`.
 
-For production, set `NODE_ENV=production`, provide at least one HTTPS `CORS_ORIGINS` entry, and run the Flutter client with an HTTPS `API_BASE_URL`. The default rate limiter uses process memory and is suitable for a single instance; use a shared rate-limit store before running multiple API instances behind a load balancer.
+For production, set `NODE_ENV=production` and run the Flutter client with an HTTPS `API_BASE_URL`. `CORS_ORIGINS` may be empty for native Flutter apps; if serving Flutter Web, set it to the comma-separated HTTPS origins of the web clients.
+
+The global API limit is 100 requests per IP per 15 minutes; authentication endpoints allow 10 unsuccessful attempts per IP per 15 minutes. Limits use process memory and are suitable for a single API instance. This backend does not currently have a shared rate-limit store; add one (such as Redis) before running multiple API instances behind a load balancer.
 
 Generate a local signing key with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` and place the output in `.env`.
 

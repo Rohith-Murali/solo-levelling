@@ -76,8 +76,35 @@ test("CORS does not allow non-loopback origins or loopback origins in production
     .options("/api/auth/register")
     .set("origin", "https://app.example")
     .set("access-control-request-method", "POST");
+  const unconfiguredProductionOrigin = await request(createApp({
+    NODE_ENV: "production",
+    corsOrigins: [],
+    JWT_SECRET: "a".repeat(32),
+  }))
+    .options("/api/auth/register")
+    .set("origin", "https://app.example")
+    .set("access-control-request-method", "POST");
 
   assert.equal(remoteOrigin.headers["access-control-allow-origin"], undefined);
   assert.equal(productionLoopbackOrigin.headers["access-control-allow-origin"], undefined);
   assert.equal(configuredProductionOrigin.headers["access-control-allow-origin"], "https://app.example");
+  assert.equal(unconfiguredProductionOrigin.headers["access-control-allow-origin"], undefined);
+});
+
+test("global API rate limiter rejects requests over its configured limit", async () => {
+  const limitedApp = createApp({
+    NODE_ENV: "production",
+    corsOrigins: [],
+    JWT_SECRET: "a".repeat(32),
+  });
+  let response;
+
+  for (let requestCount = 0; requestCount < 101; requestCount += 1) {
+    response = await request(limitedApp).get("/api/missing");
+  }
+
+  assert.equal(response.status, 429);
+  assert.deepEqual(response.body, {
+    error: { code: "RATE_LIMITED", message: "Too many requests." },
+  });
 });
