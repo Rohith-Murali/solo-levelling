@@ -33,10 +33,17 @@ export const errorHandler: ErrorRequestHandler = (error, request, response, next
 
   if (!isExpected && statusCode >= 500) {
     logger.error(
-      { errorType: error instanceof Error ? error.name : "UnknownError", method: request.method, path: request.path },
+      {
+        errorType: error instanceof Error ? error.name : "UnknownError",
+        errorMessage: error instanceof Error ? error.message : undefined,
+        stack: error instanceof Error ? error.stack : undefined,
+        method: request.method,
+        path: request.path,
+      },
       "Unhandled request error",
     );
   }
 
-  response.status(statusCode).json({ error: { code, message } });
+  const errorResponse = { error: { code, message }, ...(isExpected && error.details ? { details: error.details } : {}) };
+  response.status(statusCode).json(errorResponse);
 };

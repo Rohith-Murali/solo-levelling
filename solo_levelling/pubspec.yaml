@@ -11,6 +11,8 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.0
   http: ^1.6.0
+  flutter_secure_storage: ^11.2.0
+  file_picker: ^13.4.1
 
 dev_dependencies:
   flutter_test:
@@ -19,3 +21,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - avatars/
+    - assets/samples/sampleimport.json
