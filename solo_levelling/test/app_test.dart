@@ -355,6 +355,96 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('edit dialogs use narrow side margins', (tester) async {
+    tester.view.physicalSize = const Size(480, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const goal = ProgressionGoal(
+      id: 'goal-1',
+      title: 'Goal to edit',
+      description: '',
+      primarySkillId: 'focus',
+      milestoneIds: ['milestone-1'],
+      completed: false,
+      status: 'ACTIVE',
+    );
+    const milestone = ProgressionMilestone(
+      id: 'milestone-1',
+      title: 'Milestone title deliberately long to test the quest editor selector on narrow screens',
+      description: '',
+      questIds: ['quest-1'],
+      completed: false,
+    );
+    const quest = ProgressionQuest(
+      id: 'quest-1',
+      title: 'Quest to edit',
+      description: '',
+      type: 'MAIN',
+      difficulty: 'NORMAL',
+      primarySkillId: null,
+      characterXpReward: 10,
+      goalId: 'goal-1',
+      milestoneId: 'milestone-1',
+      completed: false,
+    );
+    final progressionRepository = _FakeProgressionRepository()
+      ..goals = const [goal]
+      ..milestones = const [milestone]
+      ..quests = const [quest];
+    const narrowInset = EdgeInsets.symmetric(horizontal: 12, vertical: 24);
+
+    void expectInsetFor(String title) {
+      final dialog = find.ancestor(
+        of: find.text(title),
+        matching: find.byType(Dialog),
+      );
+      expect(tester.widget<Dialog>(dialog).insetPadding, narrowInset);
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: GoalsScreen(
+          repository: progressionRepository,
+          dashboardRepository: _FakeDashboardRepository(),
+          accessToken: 'access-token',
+          isActive: true,
+          onDataChanged: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit goal'));
+    await tester.pumpAndSettle();
+    expectInsetFor('EDIT GOAL');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(goal.title));
+    await tester.pumpAndSettle();
+    final editMilestone = find.byTooltip('Edit milestone');
+    await tester.ensureVisible(editMilestone);
+    await tester.pumpAndSettle();
+    await tester.tap(editMilestone);
+    await tester.pumpAndSettle();
+    expectInsetFor('EDIT MILESTONE');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    final questTitle = find.text(quest.title);
+    await tester.ensureVisible(questTitle);
+    await tester.pumpAndSettle();
+    await tester.tap(questTitle);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit quest'));
+    await tester.pumpAndSettle();
+    expectInsetFor('EDIT QUEST');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('dashboard quest details wrap long titles on narrow screens', (
     tester,
   ) async {

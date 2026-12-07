@@ -304,6 +304,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       builder: (dialogContext) => HolographicDialog(
         title: 'Edit milestone',
+        insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -415,6 +416,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
           builder: (dialogContext) => StatefulBuilder(
             builder: (context, setDialogState) => HolographicDialog(
               title: quest == null ? 'Add quest' : 'Edit quest',
+              insetPadding: quest == null
+                  ? null
+                  : const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
@@ -463,6 +467,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: milestoneId,
                     decoration: const InputDecoration(
                       labelText: 'Milestone (optional)',
@@ -853,6 +858,9 @@ class _GoalDialogState extends State<_GoalDialog> {
   @override
   Widget build(BuildContext context) => HolographicDialog(
     title: widget.goal == null ? 'New goal' : 'Edit goal',
+    insetPadding: widget.goal == null
+        ? null
+        : const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),

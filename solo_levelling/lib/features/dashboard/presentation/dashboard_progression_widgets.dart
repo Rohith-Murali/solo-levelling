@@ -589,6 +589,7 @@ class _DashboardSection extends StatelessWidget {
     required this.title,
     required this.trailing,
     required this.child,
+    super.key,
   });
 
   final String title;

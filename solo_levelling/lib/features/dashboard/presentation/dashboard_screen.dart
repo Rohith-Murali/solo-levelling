@@ -10,6 +10,7 @@ import '../../progression/domain/progression_data.dart';
 import '../../progression/domain/progression_repository.dart';
 import '../../../shared/widgets/holographic_dialog.dart';
 import '../../notifications/notification_service.dart';
+import '../../../shared/widgets/slide_to_complete.dart';
 
 part 'dashboard_header_widgets.dart';
 part 'dashboard_quest_skill_widgets.dart';
@@ -156,9 +157,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 const SizedBox(height: 22),
-                _ActiveQuestsSection(
+                _GoalQuestSections(
                   quests: _quests ?? const [],
                   goals: _goals ?? const [],
+                  milestones: _milestones ?? const [],
                   skills: data.skills,
                   onQuestComplete: _completeQuest,
                 ),

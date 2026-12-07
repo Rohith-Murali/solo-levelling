@@ -9,15 +9,18 @@ class HolographicDialog extends StatelessWidget {
     required this.child,
     this.actions,
     this.compact = false,
+    this.insetPadding,
   });
   final String title;
   final Widget child;
   final List<Widget>? actions;
   final bool compact;
+  final EdgeInsets? insetPadding;
 
   @override
   Widget build(BuildContext context) => Dialog(
     backgroundColor: Colors.transparent,
+    insetPadding: insetPadding,
     child: Container(
       constraints: const BoxConstraints(maxWidth: 620),
       decoration: BoxDecoration(
@@ -49,40 +52,36 @@ class HolographicDialog extends StatelessWidget {
       //     compact ? 8 : 14,
       //   ),
       padding: const EdgeInsets.all(10),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.auto_awesome,
-                  color: AppColors.accent,
-                  size: 18,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    title.toUpperCase(),
-                    style: TextStyle(
-                      color: AppColors.accent,
-                      fontWeight: FontWeight.w800,
-                      fontSize: compact ? 13 : 14,
-                      letterSpacing: compact ? .8 : 1.1,
-                    ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome, color: AppColors.accent, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title.toUpperCase(),
+                  style: TextStyle(
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.w800,
+                    fontSize: compact ? 13 : 14,
+                    letterSpacing: compact ? .8 : 1.1,
                   ),
                 ),
-              ],
-            ),
-            SizedBox(height: compact ? 10 : 16),
-            Flexible(child: SingleChildScrollView(child: child)),
-            if (actions != null) ...[
-              SizedBox(height: compact ? 8 : 14),
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: actions!),
+              ),
             ],
+          ),
+          SizedBox(height: compact ? 10 : 16),
+          Flexible(child: SingleChildScrollView(child: child)),
+          if (actions != null) ...[
+            SizedBox(height: compact ? 8 : 14),
+            Row(mainAxisAlignment: MainAxisAlignment.end, children: actions!),
           ],
-        ),
+        ],
       ),
+    ),
     // ),
   );
 }

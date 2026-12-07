@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../shared/widgets/holographic_dialog.dart';
 import '../../../shared/widgets/navigation/system_page_app_bar.dart';
+import '../../../shared/widgets/slide_to_complete.dart';
 import '../domain/progression_data.dart';
 
 enum QuestFilter { active, completed, all }
@@ -107,54 +108,58 @@ class _QuestsScreenState extends State<QuestsScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            Column(
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const Text(
-                      'SHOW',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'FILTER',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    DropdownButton<QuestFilter>(
-                      value: _filter,
-                      underline: const SizedBox.shrink(),
-                      items: const [
-                        DropdownMenuItem(
-                          value: QuestFilter.active,
-                          child: Text('Active'),
+                      DropdownButton<QuestFilter>(
+                        value: _filter,
+                        isExpanded: true,
+                        underline: const SizedBox.shrink(),
+                        items: const [
+                          DropdownMenuItem(
+                            value: QuestFilter.active,
+                            child: Text('Active'),
+                          ),
+                          DropdownMenuItem(
+                            value: QuestFilter.completed,
+                            child: Text('Completed'),
+                          ),
+                          DropdownMenuItem(
+                            value: QuestFilter.all,
+                            child: Text('All'),
+                          ),
+                        ],
+                        onChanged: (value) => setState(
+                          () => _filter = value ?? QuestFilter.active,
                         ),
-                        DropdownMenuItem(
-                          value: QuestFilter.completed,
-                          child: Text('Completed'),
-                        ),
-                        DropdownMenuItem(
-                          value: QuestFilter.all,
-                          child: Text('All'),
-                        ),
-                      ],
-                      onChanged: (value) =>
-                          setState(() => _filter = value ?? QuestFilter.active),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Text(
-                      'SORT MILESTONES',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'SORT MILESTONES',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: DropdownButton<ProgressionSortOrder>(
+                      DropdownButton<ProgressionSortOrder>(
                         key: const ValueKey('milestone-sort-order'),
                         value: _milestoneSortOrder,
                         isExpanded: true,
@@ -172,8 +177,8 @@ class _QuestsScreenState extends State<QuestsScreen> {
                           }
                         },
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -287,13 +292,7 @@ class _QuestsScreenState extends State<QuestsScreen> {
                 widget.milestones.isNotEmpty &&
                 widget.milestones.every((milestone) => milestone.completed) &&
                 widget.quests.every((quest) => quest.completed))
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton(
-                  onPressed: widget.onCompleteGoal,
-                  child: const Text('Complete goal'),
-                ),
-              ),
+              SlideToComplete(onComplete: widget.onCompleteGoal),
           ],
         ),
       ),
@@ -383,7 +382,7 @@ class _MilestoneCard extends StatelessWidget {
             milestone.description,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 12,
+              fontSize: 10,
             ),
           ),
 
@@ -398,42 +397,36 @@ class _MilestoneCard extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        Row(
-          children: [
-            if (canComplete)
-              Align(
-                child: FilledButton(
-                  onPressed: onCompleteMilestone,
-                  child: const Text('Complete milestone'),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Edit milestone',
+                onPressed: onEdit,
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 16,
+                  color: AppColors.accent,
                 ),
               ),
-            const Spacer(),
-            Align(
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Edit milestone',
-                    onPressed: onEdit,
-                    icon: const Icon(
-                      Icons.edit_outlined,
-                      size: 16,
-                      color: AppColors.accent,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Delete milestone',
-                    onPressed: onDelete,
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      size: 16,
-                      color: Colors.redAccent,
-                    ),
-                  ),
-                ],
+              IconButton(
+                tooltip: 'Delete milestone',
+                onPressed: onDelete,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 16,
+                  color: Colors.redAccent,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        if (canComplete) ...[
+          const SizedBox(height: 8),
+          SlideToComplete(onComplete: onCompleteMilestone),
+        ],
       ],
     ),
   );
@@ -468,6 +461,10 @@ class _QuestCard extends StatelessWidget {
         context: context,
         builder: (dialogContext) => HolographicDialog(
           title: 'Quest details',
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 24,
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
@@ -513,32 +510,21 @@ class _QuestCard extends StatelessWidget {
                     letterSpacing: 1,
                   ),
                 ),
-                Text(
-                  quest.difficulty,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 10,
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 2),
             Wrap(
-              alignment: WrapAlignment.spaceBetween,
+              // alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 8,
               runSpacing: 4,
               children: [
+                if (quest.completed) const _CompletedQuestBadge(),
                 Text(
                   quest.title,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  quest.completed ? 'COMPLETED' : 'ACTIVE',
                   style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 10,
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
                   ),
                 ),
               ],
@@ -554,6 +540,13 @@ class _QuestCard extends StatelessWidget {
                     icon: Icons.auto_awesome,
                     text: quest.primarySkillName!,
                   ),
+                Text(
+                  quest.difficulty,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10,
+                  ),
+                ),
               ],
             ),
           ],
@@ -606,37 +599,26 @@ class _QuestDetails extends StatelessWidget {
                 letterSpacing: 1,
               ),
             ),
-            Text(
-              quest.difficulty,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 10,
-              ),
-            ),
           ],
         ),
         const SizedBox(height: 3),
         Text(
           quest.description.isEmpty ? 'No description.' : quest.description,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
         ),
         const SizedBox(height: 3),
         Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          // alignment: WrapAlignment.spaceBetween,
+          // crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
           runSpacing: 4,
           children: [
+            if (quest.completed) const _CompletedQuestBadge(),
             Text(
               quest.title,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            Text(
-              quest.completed ? 'COMPLETED' : 'ACTIVE',
               style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 10,
+                color: AppColors.textPrimary,
+                fontSize: 14,
               ),
             ),
           ],
@@ -652,46 +634,63 @@ class _QuestDetails extends StatelessWidget {
                 icon: Icons.auto_awesome,
                 text: quest.primarySkillName!,
               ),
-          ],
-        ),
-
-        const SizedBox(height: 10),
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            if (!quest.completed)
-              FilledButton(
-                onPressed: onComplete,
-                child: const Text('Complete quest'),
+            Text(
+              quest.difficulty,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 10,
               ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: 'Edit quest',
-                  onPressed: onEdit,
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    size: 16,
-                    color: AppColors.accent,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Delete quest',
-                  onPressed: onDelete,
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    size: 16,
-                    color: Colors.redAccent,
-                  ),
-                ),
-              ],
             ),
           ],
         ),
+
+        const SizedBox(height: 4),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Edit quest',
+                onPressed: onEdit,
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 16,
+                  color: AppColors.accent,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Delete quest',
+                onPressed: onDelete,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 16,
+                  color: Colors.redAccent,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!quest.completed) ...[
+          const SizedBox(height: 8),
+          SlideToComplete(onComplete: onComplete),
+        ],
       ],
+    ),
+  );
+}
+
+class _CompletedQuestBadge extends StatelessWidget {
+  const _CompletedQuestBadge();
+
+  @override
+  Widget build(BuildContext context) => const Tooltip(
+    message: 'Completed',
+    child: Icon(
+      Icons.check_circle,
+      color: AppColors.accent,
+      size: 16,
+      semanticLabel: 'Completed',
     ),
   );
 }
@@ -711,7 +710,7 @@ class _RewardLabel extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           text,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
         ),
       ],
     );
