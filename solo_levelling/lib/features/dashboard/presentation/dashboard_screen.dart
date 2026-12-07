@@ -168,11 +168,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   milestones: _milestones ?? const [],
                   quests: _quests ?? const [],
                 ),
-                const SizedBox(height: 22),
-                DashboardProgressionOverviewSection(
-                  statistics: data.statistics,
-                  overview: data.progressionOverview,
-                ),
               ],
             ],
           ),
