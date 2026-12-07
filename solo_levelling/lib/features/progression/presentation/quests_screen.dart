@@ -47,6 +47,7 @@ class QuestsScreen extends StatefulWidget {
 
 class _QuestsScreenState extends State<QuestsScreen> {
   QuestFilter _filter = QuestFilter.active;
+  ProgressionSortOrder _milestoneSortOrder = ProgressionSortOrder.oldestFirst;
 
   bool _matches(bool completed) => switch (_filter) {
     QuestFilter.active => !completed,
@@ -56,15 +57,19 @@ class _QuestsScreenState extends State<QuestsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredMilestones = widget.milestones
-        .where((milestone) {
-          final milestoneQuests = widget.quests.where(
-            (quest) => quest.milestoneId == milestone.id,
-          );
-          return _matches(milestone.completed) ||
-              milestoneQuests.any((quest) => _matches(quest.completed));
-        })
-        .toList(growable: false);
+    final filteredMilestones = sortProgressionItems(
+      items: widget.milestones
+          .where((milestone) {
+            final milestoneQuests = widget.quests.where(
+              (quest) => quest.milestoneId == milestone.id,
+            );
+            return _matches(milestone.completed) ||
+                milestoneQuests.any((quest) => _matches(quest.completed));
+          })
+          .toList(growable: false),
+      order: _milestoneSortOrder,
+      titleOf: (milestone) => milestone.title,
+    );
 
     return Scaffold(
       appBar: SystemPageAppBar(
@@ -102,35 +107,73 @@ class _QuestsScreenState extends State<QuestsScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'SHOW',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                DropdownButton<QuestFilter>(
-                  value: _filter,
-                  underline: const SizedBox.shrink(),
-                  items: const [
-                    DropdownMenuItem(
-                      value: QuestFilter.active,
-                      child: Text('Active'),
+                Row(
+                  children: [
+                    const Text(
+                      'SHOW',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                      ),
                     ),
-                    DropdownMenuItem(
-                      value: QuestFilter.completed,
-                      child: Text('Completed'),
-                    ),
-                    DropdownMenuItem(
-                      value: QuestFilter.all,
-                      child: Text('All'),
+                    const SizedBox(width: 8),
+                    DropdownButton<QuestFilter>(
+                      value: _filter,
+                      underline: const SizedBox.shrink(),
+                      items: const [
+                        DropdownMenuItem(
+                          value: QuestFilter.active,
+                          child: Text('Active'),
+                        ),
+                        DropdownMenuItem(
+                          value: QuestFilter.completed,
+                          child: Text('Completed'),
+                        ),
+                        DropdownMenuItem(
+                          value: QuestFilter.all,
+                          child: Text('All'),
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          setState(() => _filter = value ?? QuestFilter.active),
                     ),
                   ],
-                  onChanged: (value) =>
-                      setState(() => _filter = value ?? QuestFilter.active),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Text(
+                      'SORT MILESTONES',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: DropdownButton<ProgressionSortOrder>(
+                        key: const ValueKey('milestone-sort-order'),
+                        value: _milestoneSortOrder,
+                        isExpanded: true,
+                        underline: const SizedBox.shrink(),
+                        items: [
+                          for (final order in ProgressionSortOrder.values)
+                            DropdownMenuItem(
+                              value: order,
+                              child: Text(order.label),
+                            ),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _milestoneSortOrder = value);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
