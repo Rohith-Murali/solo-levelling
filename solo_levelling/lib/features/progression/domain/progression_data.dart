@@ -87,6 +87,7 @@ class ProgressionGoal {
     required this.milestoneIds,
     required this.completed,
     required this.status,
+    this.createdAt,
   });
   final String id;
   final String title;
@@ -96,6 +97,7 @@ class ProgressionGoal {
   final List<String> milestoneIds;
   final bool completed;
   final String status;
+  final DateTime? createdAt;
 
   factory ProgressionGoal.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
@@ -131,6 +133,9 @@ class ProgressionGoal {
       milestoneIds: milestoneIds.whereType<String>().toList(growable: false),
       completed: completed,
       status: status,
+      createdAt: json['createdAt'] is String
+          ? DateTime.tryParse(json['createdAt'] as String)
+          : null,
     );
   }
 }
@@ -181,6 +186,95 @@ class ProgressionStructure {
   final List<ProgressionGoal> goals;
   final List<ProgressionMilestone> milestones;
   final List<ProgressionQuest> quests;
+}
+
+enum ProgressionSortOrder {
+  oldestFirst('Oldest first'),
+  newestFirst('Newest first'),
+  alphabetical('Alphabetical');
+
+  const ProgressionSortOrder(this.label);
+
+  final String label;
+}
+
+List<T> sortProgressionItems<T>({
+  required List<T> items,
+  required ProgressionSortOrder order,
+  required String Function(T) titleOf,
+  DateTime? Function(T)? createdAtOf,
+}) {
+  final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+  final indexedItems = [
+    for (var index = 0; index < items.length; index++)
+      (index: index, item: items[index]),
+  ];
+
+  indexedItems.sort((first, second) {
+    final firstCreatedAt = createdAtOf?.call(first.item);
+    final secondCreatedAt = createdAtOf?.call(second.item);
+    final comparison = switch (order) {
+      ProgressionSortOrder.oldestFirst =>
+        (firstCreatedAt ?? epoch).compareTo(secondCreatedAt ?? epoch),
+      ProgressionSortOrder.newestFirst =>
+        (secondCreatedAt ?? epoch).compareTo(firstCreatedAt ?? epoch),
+      ProgressionSortOrder.alphabetical => titleOf(
+        first.item,
+      ).toLowerCase().compareTo(titleOf(second.item).toLowerCase()),
+    };
+    if (comparison == 0 &&
+        order == ProgressionSortOrder.newestFirst &&
+        firstCreatedAt == null &&
+        secondCreatedAt == null) {
+      return second.index.compareTo(first.index);
+    }
+    return comparison == 0 ? first.index.compareTo(second.index) : comparison;
+  });
+
+  return indexedItems
+      .map((entry) => entry.item)
+      .toList(growable: false);
+}
+
+class ProgressionGoalProgress {
+  const ProgressionGoalProgress({
+    required this.completedMilestones,
+    required this.totalMilestones,
+    required this.completedQuests,
+    required this.totalQuests,
+  });
+
+  final int completedMilestones;
+  final int totalMilestones;
+  final int completedQuests;
+  final int totalQuests;
+
+  factory ProgressionGoalProgress.forGoal({
+    required ProgressionGoal goal,
+    required List<ProgressionMilestone> milestones,
+    required List<ProgressionQuest> quests,
+  }) {
+    final goalMilestones = milestones
+        .where((milestone) => goal.milestoneIds.contains(milestone.id))
+        .toList(growable: false);
+    final goalQuests = quests
+        .where((quest) => quest.goalId == goal.id)
+        .toList(growable: false);
+
+    return ProgressionGoalProgress(
+      completedMilestones: goalMilestones
+          .where((milestone) => milestone.completed)
+          .length,
+      totalMilestones: goalMilestones.length,
+      completedQuests: goalQuests.where((quest) => quest.completed).length,
+      totalQuests: goalQuests.length,
+    );
+  }
+
+  int get completedItems => completedMilestones + completedQuests;
+  int get totalItems => totalMilestones + totalQuests;
+  double get fraction => totalItems == 0 ? 0 : completedItems / totalItems;
+  int get percentage => (fraction * 100).round();
 }
 
 class LibrarySkill {

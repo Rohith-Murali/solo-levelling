@@ -10,6 +10,7 @@ import '../../progression/domain/progression_data.dart';
 import '../../progression/domain/progression_repository.dart';
 import '../../../shared/widgets/holographic_dialog.dart';
 import '../../notifications/notification_service.dart';
+import '../../../shared/widgets/slide_to_complete.dart';
 
 part 'dashboard_header_widgets.dart';
 part 'dashboard_quest_skill_widgets.dart';
@@ -21,7 +22,6 @@ class DashboardScreen extends StatefulWidget {
     required this.accessToken,
     required this.onCharacterRequired,
     this.onCharacterLoaded,
-    this.onViewActivity,
     this.onProgressionChanged,
     this.progressionRepository,
     super.key,
@@ -31,7 +31,6 @@ class DashboardScreen extends StatefulWidget {
   final String? accessToken;
   final VoidCallback onCharacterRequired;
   final ValueChanged<DashboardCharacter>? onCharacterLoaded;
-  final VoidCallback? onViewActivity;
   final VoidCallback? onProgressionChanged;
   final ProgressionRepository? progressionRepository;
 
@@ -46,6 +45,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _isRefreshing = false;
   List<ProgressionQuest>? _quests;
   List<ProgressionGoal>? _goals;
+  List<ProgressionMilestone>? _milestones;
 
   @override
   void initState() {
@@ -73,9 +73,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
       final data = await widget.repository.load(token);
       final progressionRepository = widget.progressionRepository;
-      final quests = progressionRepository == null
-          ? null
-          : await progressionRepository.loadQuests(token);
       final structure = progressionRepository == null
           ? null
           : await progressionRepository.loadStructure(token);
@@ -83,8 +80,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       setState(() {
         _data = data;
         _errorMessage = null;
-        _quests = quests;
+        _quests = structure?.quests;
         _goals = structure?.goals;
+        _milestones = structure?.milestones;
       });
       widget.onCharacterLoaded?.call(data.character);
     } on ApiException catch (error) {
@@ -152,30 +150,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 14),
                 ],
                 _AnimatedSection(
-                  child: _CharacterStatusPanel(
+                  child: DashboardCharacterStatusPanel(
                     character: data.character,
                     onTokensTap: () =>
                         _showTokenDetails(context, data.character),
                   ),
                 ),
                 const SizedBox(height: 22),
-                _ActiveQuestsSection(
+                _GoalQuestSections(
                   quests: _quests ?? const [],
                   goals: _goals ?? const [],
+                  milestones: _milestones ?? const [],
                   skills: data.skills,
                   onQuestComplete: _completeQuest,
                 ),
                 const SizedBox(height: 22),
-                _AcquiredSkillsSection(skills: data.skills),
-                const SizedBox(height: 22),
-                _ProgressionOverviewSection(
-                  statistics: data.statistics,
-                  overview: data.progressionOverview,
-                ),
-                const SizedBox(height: 22),
-                _RecentActivitySection(
-                  activities: data.recentActivity,
-                  onViewAll: widget.onViewActivity,
+                _GoalProgressSection(
+                  goals: _goals ?? const [],
+                  milestones: _milestones ?? const [],
+                  quests: _quests ?? const [],
                 ),
               ],
             ],

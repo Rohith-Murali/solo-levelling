@@ -40,6 +40,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
   DashboardData? _dashboard;
   String? _errorMessage;
   String? _selectedGoalId;
+  ProgressionSortOrder _sortOrder = ProgressionSortOrder.oldestFirst;
 
   @override
   void initState() {
@@ -303,6 +304,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       context: context,
       builder: (dialogContext) => HolographicDialog(
         title: 'Edit milestone',
+        insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -414,6 +416,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
           builder: (dialogContext) => StatefulBuilder(
             builder: (context, setDialogState) => HolographicDialog(
               title: quest == null ? 'Add quest' : 'Edit quest',
+              insetPadding: quest == null
+                  ? null
+                  : const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
@@ -462,6 +467,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: milestoneId,
                     decoration: const InputDecoration(
                       labelText: 'Milestone (optional)',
@@ -632,6 +638,18 @@ class _GoalsScreenState extends State<GoalsScreen> {
     final selectedGoal = _goals
         .where((goal) => goal.id == _selectedGoalId)
         .firstOrNull;
+    final sortedGoals = sortProgressionItems(
+      items: _goals,
+      order: _sortOrder,
+      titleOf: (goal) => goal.title,
+      createdAtOf: (goal) => goal.createdAt,
+    );
+    final activeGoals = sortedGoals
+        .where((goal) => !goal.completed)
+        .toList(growable: false);
+    final completedGoals = sortedGoals
+        .where((goal) => goal.completed)
+        .toList(growable: false);
 
     if (selectedGoal != null) {
       return QuestsScreen(
@@ -719,9 +737,38 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 style: TextStyle(color: AppColors.textSecondary),
               )
             else ...[
-              if (_goals.any((goal) => !goal.completed)) ...[
+              Row(
+                children: [
+                  const Text(
+                    'SORT GOALS',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  DropdownButton<ProgressionSortOrder>(
+                    key: const ValueKey('goal-sort-order'),
+                    value: _sortOrder,
+                    underline: const SizedBox.shrink(),
+                    items: [
+                      for (final order in ProgressionSortOrder.values)
+                        DropdownMenuItem(
+                          value: order,
+                          child: Text(order.label),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _sortOrder = value);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              if (activeGoals.isNotEmpty) ...[
                 const _GoalSectionTitle('ACTIVE GOALS'),
-                for (final goal in _goals.where((goal) => !goal.completed)) ...[
+                for (final goal in activeGoals) ...[
                   _GoalCard(
                     goal: goal,
                     questCount: _quests
@@ -734,9 +781,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                   const SizedBox(height: 12),
                 ],
               ],
-              if (_goals.any((goal) => goal.completed)) ...[
+              if (completedGoals.isNotEmpty) ...[
                 const _GoalSectionTitle('COMPLETED GOALS'),
-                for (final goal in _goals.where((goal) => goal.completed)) ...[
+                for (final goal in completedGoals) ...[
                   _GoalCard(
                     goal: goal,
                     questCount: _quests
@@ -811,6 +858,9 @@ class _GoalDialogState extends State<_GoalDialog> {
   @override
   Widget build(BuildContext context) => HolographicDialog(
     title: widget.goal == null ? 'New goal' : 'Edit goal',
+    insetPadding: widget.goal == null
+        ? null
+        : const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),

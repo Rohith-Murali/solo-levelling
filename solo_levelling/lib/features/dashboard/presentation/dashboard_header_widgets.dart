@@ -77,14 +77,15 @@ class _AnimatedSection extends StatelessWidget {
   }
 }
 
-class _CharacterStatusPanel extends StatelessWidget {
-  const _CharacterStatusPanel({
+class DashboardCharacterStatusPanel extends StatelessWidget {
+  const DashboardCharacterStatusPanel({
     required this.character,
-    required this.onTokensTap,
+    this.onTokensTap,
+    super.key,
   });
 
   final DashboardCharacter character;
-  final VoidCallback onTokensTap;
+  final VoidCallback? onTokensTap;
 
   @override
   Widget build(BuildContext context) {
