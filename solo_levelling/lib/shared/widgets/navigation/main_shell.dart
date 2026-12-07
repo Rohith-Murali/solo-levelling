@@ -104,7 +104,6 @@ class _MainShellState extends State<MainShell> {
               repository: widget.repository,
               accessToken: accessToken,
               onCharacterRequired: widget.onCharacterRequired,
-              onViewActivity: () => _select(4),
               onProgressionChanged: _refreshDashboard,
               progressionRepository: widget.progressionRepository,
               onCharacterLoaded: (character) {

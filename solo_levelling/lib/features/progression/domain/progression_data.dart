@@ -183,6 +183,47 @@ class ProgressionStructure {
   final List<ProgressionQuest> quests;
 }
 
+class ProgressionGoalProgress {
+  const ProgressionGoalProgress({
+    required this.completedMilestones,
+    required this.totalMilestones,
+    required this.completedQuests,
+    required this.totalQuests,
+  });
+
+  final int completedMilestones;
+  final int totalMilestones;
+  final int completedQuests;
+  final int totalQuests;
+
+  factory ProgressionGoalProgress.forGoal({
+    required ProgressionGoal goal,
+    required List<ProgressionMilestone> milestones,
+    required List<ProgressionQuest> quests,
+  }) {
+    final goalMilestones = milestones
+        .where((milestone) => goal.milestoneIds.contains(milestone.id))
+        .toList(growable: false);
+    final goalQuests = quests
+        .where((quest) => quest.goalId == goal.id)
+        .toList(growable: false);
+
+    return ProgressionGoalProgress(
+      completedMilestones: goalMilestones
+          .where((milestone) => milestone.completed)
+          .length,
+      totalMilestones: goalMilestones.length,
+      completedQuests: goalQuests.where((quest) => quest.completed).length,
+      totalQuests: goalQuests.length,
+    );
+  }
+
+  int get completedItems => completedMilestones + completedQuests;
+  int get totalItems => totalMilestones + totalQuests;
+  double get fraction => totalItems == 0 ? 0 : completedItems / totalItems;
+  int get percentage => (fraction * 100).round();
+}
+
 class LibrarySkill {
   const LibrarySkill({
     required this.id,

@@ -1,9 +1,10 @@
 part of 'dashboard_screen.dart';
 
-class _ProgressionOverviewSection extends StatelessWidget {
-  const _ProgressionOverviewSection({
+class DashboardProgressionOverviewSection extends StatelessWidget {
+  const DashboardProgressionOverviewSection({
     required this.statistics,
     required this.overview,
+    super.key,
   });
 
   final DashboardStatistics statistics;
@@ -113,6 +114,403 @@ class _StatisticCard extends StatelessWidget {
   }
 }
 
+class _GoalProgressSection extends StatelessWidget {
+  const _GoalProgressSection({
+    required this.goals,
+    required this.milestones,
+    required this.quests,
+  });
+
+  final List<ProgressionGoal> goals;
+  final List<ProgressionMilestone> milestones;
+  final List<ProgressionQuest> quests;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeGoals = goals.where((goal) => !goal.completed).toList();
+    final completedGoals = goals.where((goal) => goal.completed).toList();
+
+    Widget goalCard(ProgressionGoal goal) => _GoalProgressCard(
+      goal: goal,
+      progress: ProgressionGoalProgress.forGoal(
+        goal: goal,
+        milestones: milestones,
+        quests: quests,
+      ),
+      onTap: () => _showGoalMilestones(context, goal, milestones, quests),
+    );
+
+    return _DashboardSection(
+      title: 'GOAL PROGRESS',
+      trailing: '${goals.length} GOALS',
+      child: goals.isEmpty
+          ? const _EmptySectionMessage(
+              icon: Icons.flag_outlined,
+              title: 'No goals available.',
+              detail: 'Create a goal to track its milestones and quests.',
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (activeGoals.isNotEmpty) ...[
+                  const _GoalGroupLabel('ACTIVE GOALS'),
+                  for (var index = 0; index < activeGoals.length; index++) ...[
+                    goalCard(activeGoals[index]),
+                    if (index != activeGoals.length - 1)
+                      const SizedBox(height: 10),
+                  ],
+                ],
+                if (completedGoals.isNotEmpty) ...[
+                  if (activeGoals.isNotEmpty) const SizedBox(height: 12),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.background.withValues(alpha: .35),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Theme(
+                      data: Theme.of(context)
+                          .copyWith(dividerColor: Colors.transparent),
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        clipBehavior: Clip.antiAlias,
+                        child: ExpansionTile(
+                          initiallyExpanded: false,
+                          tilePadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          childrenPadding: const EdgeInsets.fromLTRB(
+                            10,
+                            0,
+                            10,
+                            10,
+                          ),
+                          collapsedIconColor: AppColors.accent,
+                          iconColor: AppColors.accent,
+                          title: Row(
+                            children: [
+                              const Text(
+                                'COMPLETED GOALS',
+                                style: TextStyle(
+                                  color: AppColors.accent,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '(${completedGoals.length})',
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                          children: [
+                            for (
+                              var index = 0;
+                              index < completedGoals.length;
+                              index++
+                            ) ...[
+                              goalCard(completedGoals[index]),
+                              if (index != completedGoals.length - 1)
+                                const SizedBox(height: 10),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+    );
+  }
+}
+
+class _GoalProgressCard extends StatelessWidget {
+  const _GoalProgressCard({
+    required this.goal,
+    required this.progress,
+    required this.onTap,
+  });
+
+  final ProgressionGoal goal;
+  final ProgressionGoalProgress progress;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      key: ValueKey<String>('goal-progress-${goal.id}'),
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xAA12345A), Color(0x66050B18)],
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.primaryGlow),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryGlow.withValues(alpha: .14),
+              blurRadius: 14,
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.flag_outlined,
+                  color: AppColors.accent,
+                  size: 19,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    goal.title,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Text(
+                  '${progress.percentage}%',
+                  style: const TextStyle(
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            if (goal.description.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                goal.description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress.fraction,
+                minHeight: 6,
+                backgroundColor: AppColors.background,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text(
+                  '${progress.completedMilestones}/${progress.totalMilestones} MILESTONES',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  '${progress.completedQuests}/${progress.totalQuests} QUESTS',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (goal.completed)
+                  const Text(
+                    'COMPLETED',
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _GoalGroupLabel extends StatelessWidget {
+  const _GoalGroupLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: AppColors.accent,
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1,
+      ),
+    ),
+  );
+}
+
+void _showGoalMilestones(
+  BuildContext context,
+  ProgressionGoal goal,
+  List<ProgressionMilestone> milestones,
+  List<ProgressionQuest> quests,
+) {
+  final milestonesById = {
+    for (final milestone in milestones) milestone.id: milestone,
+  };
+  final goalMilestones = goal.milestoneIds
+      .map((id) => milestonesById[id])
+      .whereType<ProgressionMilestone>();
+
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) => HolographicDialog(
+      title: goal.title,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text('Close'),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (goal.description.isNotEmpty) ...[
+            Text(
+              goal.description,
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 14),
+          ],
+          const Text(
+            'MILESTONES',
+            style: TextStyle(
+              color: AppColors.accent,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (goalMilestones.isEmpty)
+            const Text(
+              'No milestones have been added to this goal.',
+              style: TextStyle(color: AppColors.textSecondary),
+            )
+          else
+            for (final milestone in goalMilestones)
+              _buildMilestoneCard(milestone, quests),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _buildMilestoneCard(
+  ProgressionMilestone milestone,
+  List<ProgressionQuest> quests,
+) {
+  final milestoneQuests = quests
+      .where(
+        (quest) =>
+            quest.milestoneId == milestone.id ||
+            milestone.questIds.contains(quest.id),
+      )
+      .toList(growable: false);
+
+  return _GoalMilestoneStatusCard(
+    milestone: milestone,
+    completedQuestCount: milestoneQuests
+        .where((quest) => quest.completed)
+        .length,
+    totalQuestCount: milestoneQuests.length,
+  );
+}
+
+class _GoalMilestoneStatusCard extends StatelessWidget {
+  const _GoalMilestoneStatusCard({
+    required this.milestone,
+    required this.completedQuestCount,
+    required this.totalQuestCount,
+  });
+
+  final ProgressionMilestone milestone;
+  final int completedQuestCount;
+  final int totalQuestCount;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: AppColors.background.withValues(alpha: .45),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                milestone.title,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            Text(
+              milestone.completed ? 'COMPLETED' : 'ACTIVE',
+              style: TextStyle(
+                color: milestone.completed
+                    ? AppColors.accent
+                    : AppColors.textSecondary,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: .5,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        Text(
+          '$completedQuestCount/$totalQuestCount QUESTS COMPLETED',
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _XpTrendChart extends StatelessWidget {
   const _XpTrendChart({required this.points});
 
@@ -186,99 +584,6 @@ class _XpTrendChart extends StatelessWidget {
   }
 }
 
-class _RecentActivitySection extends StatelessWidget {
-  const _RecentActivitySection({required this.activities, this.onViewAll});
-
-  final List<DashboardActivity> activities;
-  final VoidCallback? onViewAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final recent = activities.take(4).toList(growable: false);
-    return _DashboardSection(
-      title: 'RECENT ACTIVITY',
-      trailing: 'ACTIVITY LOG',
-      child: activities.isEmpty
-          ? const _EmptySectionMessage(
-              icon: Icons.history,
-              title: 'No progression records available.',
-              detail:
-                  'Completed quests and progression events will appear here.',
-            )
-          : Column(
-              children: [
-                for (var index = 0; index < recent.length; index++) ...[
-                  _ActivityItem(activity: recent[index]),
-                  if (index < recent.length - 1) const Divider(height: 18),
-                ],
-                if (onViewAll != null)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: onViewAll,
-                      icon: const Icon(Icons.open_in_new, size: 16),
-                      label: const Text('VIEW ALL'),
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
-}
-
-class _ActivityItem extends StatelessWidget {
-  const _ActivityItem({required this.activity});
-
-  final DashboardActivity activity;
-
-  @override
-  Widget build(BuildContext context) {
-    final timestamp = DateTime.tryParse(activity.createdAt)?.toLocal();
-    final timeLabel = timestamp == null
-        ? 'Recently'
-        : '${timestamp.month}/${timestamp.day} ${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(_activityIcon(activity.type), color: AppColors.accent, size: 20),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                activity.title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                activity.description,
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                timeLabel,
-                style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (activity.xpGained != null)
-          Text(
-            '+${activity.xpGained} XP',
-            style: const TextStyle(
-              color: AppColors.accent,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _DashboardSection extends StatelessWidget {
   const _DashboardSection({
     required this.title,
@@ -329,7 +634,9 @@ class _DashboardSection extends StatelessWidget {
                 colors: [AppColors.surfaceElevated, AppColors.surface],
               ),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.primaryGlow.withValues(alpha: .52)),
+              border: Border.all(
+                color: AppColors.primaryGlow.withValues(alpha: .52),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primaryGlow.withValues(alpha: .11),
@@ -436,26 +743,4 @@ class _DashboardErrorState extends StatelessWidget {
       ),
     );
   }
-}
-
-IconData _skillIcon(String id) {
-  return switch (id) {
-    'programming' => Icons.code,
-    'problem-solving' => Icons.psychology_outlined,
-    'communication' => Icons.forum_outlined,
-    'strength' => Icons.fitness_center,
-    'fitness' => Icons.directions_run,
-    'focus' => Icons.center_focus_strong,
-    'financial-management' => Icons.account_balance_wallet_outlined,
-    _ => Icons.auto_awesome,
-  };
-}
-
-IconData _activityIcon(String type) {
-  return switch (type) {
-    'QUEST_COMPLETED' => Icons.task_alt,
-    'CHARACTER_LEVEL_UP' => Icons.trending_up,
-    'MILESTONE_COMPLETED' => Icons.emoji_events_outlined,
-    _ => Icons.bolt,
-  };
 }
