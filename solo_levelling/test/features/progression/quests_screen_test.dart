@@ -81,17 +81,33 @@ void main() {
     final popupWidth = tester.getSize(popupSurface).width;
     expect(popupWidth, greaterThan(288));
     expect(popupWidth, lessThan(320));
+    final editButton = find.byTooltip('Edit quest');
+    final deleteButton = find.byTooltip('Delete quest');
+    final closeButton = find.text('Close');
+    expect(
+      tester.getCenter(editButton).dx,
+      lessThan(tester.getCenter(deleteButton).dx),
+    );
+    expect(
+      tester.getCenter(deleteButton).dx,
+      lessThan(tester.getCenter(closeButton).dx),
+    );
+    expect(
+      (tester.getCenter(deleteButton).dy - tester.getCenter(closeButton).dy)
+          .abs(),
+      lessThan(8),
+    );
     expect(
       find.byKey(const ValueKey<String>('slide-to-complete-slider')),
       findsOneWidget,
     );
     expect(
       tester
-          .getTopLeft(
+          .getCenter(
             find.byKey(const ValueKey<String>('slide-to-complete-slider')),
           )
           .dy,
-      greaterThan(tester.getTopLeft(find.byTooltip('Delete quest')).dy),
+      lessThan(tester.getCenter(deleteButton).dy),
     );
     expect(find.text('Complete quest'), findsNothing);
     expect(find.text('ACTIVE'), findsNothing);

@@ -194,7 +194,17 @@ class _QuestCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          if (onTap == null) ...[
+            const SizedBox(height: 3),
+            Text(
+              quest.description.isEmpty ? 'No description.' : quest.description,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ],
+          const SizedBox(height: 3),
           Wrap(
             spacing: 12,
             runSpacing: 4,
@@ -211,7 +221,7 @@ class _QuestCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           if (showActions && !quest.completed) ...[
             const SizedBox(height: 10),
             SlideToComplete(onComplete: () => onQuestComplete(quest.id)),

@@ -466,6 +466,30 @@ class _QuestCard extends StatelessWidget {
             vertical: 24,
           ),
           actions: [
+            IconButton(
+              tooltip: 'Edit quest',
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                onEdit();
+              },
+              icon: const Icon(
+                Icons.edit_outlined,
+                size: 18,
+                color: AppColors.accent,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Delete quest',
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                onDelete();
+              },
+              icon: const Icon(
+                Icons.delete_outline,
+                size: 18,
+                color: Colors.redAccent,
+              ),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Close'),
@@ -474,14 +498,6 @@ class _QuestCard extends StatelessWidget {
           child: _QuestDetails(
             quest: quest,
             reward: reward,
-            onEdit: () {
-              Navigator.pop(dialogContext);
-              onEdit();
-            },
-            onDelete: () {
-              Navigator.pop(dialogContext);
-              onDelete();
-            },
             onComplete: () async {
               Navigator.pop(dialogContext);
               await onComplete();
@@ -495,24 +511,24 @@ class _QuestCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                Text(
-                  quest.type == 'MAIN' ? 'MAIN QUEST' : 'SIDE QUEST',
-                  style: const TextStyle(
-                    color: AppColors.accent,
-                    fontSize: 8,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 2),
+            // Wrap(
+            //   alignment: WrapAlignment.spaceBetween,
+            //   crossAxisAlignment: WrapCrossAlignment.center,
+            //   spacing: 8,
+            //   runSpacing: 4,
+            //   children: [
+            //     Text(
+            //       quest.type == 'MAIN' ? 'MAIN QUEST' : 'SIDE QUEST',
+            //       style: const TextStyle(
+            //         color: AppColors.accent,
+            //         fontSize: 8,
+            //         fontWeight: FontWeight.w700,
+            //         letterSpacing: 1,
+            //       ),
+            //     ),
+            //   ],
+            // ),
+            // const SizedBox(height: 2),
             Wrap(
               // alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -561,15 +577,11 @@ class _QuestDetails extends StatelessWidget {
     required this.quest,
     required this.onComplete,
     required this.reward,
-    required this.onEdit,
-    required this.onDelete,
   });
 
   final ProgressionQuest quest;
   final Future<void> Function() onComplete;
   final int reward;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -584,28 +596,23 @@ class _QuestDetails extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            Text(
-              quest.type == 'MAIN' ? 'MAIN QUEST' : 'SIDE QUEST',
-              style: const TextStyle(
-                color: AppColors.accent,
-                fontSize: 8,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 3),
-        Text(
-          quest.description.isEmpty ? 'No description.' : quest.description,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
-        ),
+        // Wrap(
+        //   alignment: WrapAlignment.spaceBetween,
+        //   crossAxisAlignment: WrapCrossAlignment.center,
+        //   spacing: 8,
+        //   runSpacing: 4,
+        //   children: [
+        //     Text(
+        //       quest.type == 'MAIN' ? 'MAIN QUEST' : 'SIDE QUEST',
+        //       style: const TextStyle(
+        //         color: AppColors.accent,
+        //         fontSize: 8,
+        //         fontWeight: FontWeight.w700,
+        //         letterSpacing: 1,
+        //       ),
+        //     ),
+        //   ],
+        // ),
         const SizedBox(height: 3),
         Wrap(
           // alignment: WrapAlignment.spaceBetween,
@@ -623,7 +630,12 @@ class _QuestDetails extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
+        Text(
+          quest.description.isEmpty ? 'No description.' : quest.description,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: 4),
         Wrap(
           spacing: 12,
           runSpacing: 4,
@@ -642,34 +654,6 @@ class _QuestDetails extends StatelessWidget {
               ),
             ),
           ],
-        ),
-
-        const SizedBox(height: 4),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: 'Edit quest',
-                onPressed: onEdit,
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  size: 16,
-                  color: AppColors.accent,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Delete quest',
-                onPressed: onDelete,
-                icon: const Icon(
-                  Icons.delete_outline,
-                  size: 16,
-                  color: Colors.redAccent,
-                ),
-              ),
-            ],
-          ),
         ),
         if (!quest.completed) ...[
           const SizedBox(height: 8),
