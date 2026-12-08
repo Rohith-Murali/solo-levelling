@@ -48,9 +48,7 @@ class _SoloLevelingAppState extends State<SoloLevelingApp> {
         builder: (context, _) {
           final state = widget.authController.state;
           if (state.status == AuthStatus.initializing) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
+            return const _ConnectingToSystemScreen();
           }
 
           if (state.status == AuthStatus.serverUnavailable) {
@@ -95,6 +93,47 @@ class _SoloLevelingAppState extends State<SoloLevelingApp> {
       ),
     );
   }
+}
+
+class _ConnectingToSystemScreen extends StatelessWidget {
+  const _ConnectingToSystemScreen();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.background,
+    body: SafeArea(
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: 42,
+              height: 42,
+              child: CircularProgressIndicator(
+                color: AppColors.accent,
+                strokeWidth: 2,
+                semanticsLabel: 'Connecting to System',
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Connecting to System',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Establishing a secure connection...',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _ServerUnavailableScreen extends StatelessWidget {

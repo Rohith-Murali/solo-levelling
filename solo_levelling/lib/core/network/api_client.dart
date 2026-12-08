@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 
 class ApiClient {
+  static const _defaultRequestTimeout = Duration(seconds: 10);
+
   ApiClient({Uri? baseUri, http.Client? client})
     : _baseUri = baseUri ?? Uri.parse(AppConfig.apiBaseUrl),
       _client = client ?? http.Client(),
@@ -28,8 +30,15 @@ class ApiClient {
     String path, {
     required Map<String, Object?> body,
     String? bearerToken,
+    Duration timeout = _defaultRequestTimeout,
   }) async {
-    return _request('POST', path, body: body, bearerToken: bearerToken);
+    return _request(
+      'POST',
+      path,
+      body: body,
+      bearerToken: bearerToken,
+      timeout: timeout,
+    );
   }
 
   Future<Map<String, dynamic>> patchJson(
@@ -52,6 +61,7 @@ class ApiClient {
     String path, {
     Map<String, Object?>? body,
     String? bearerToken,
+    Duration timeout = _defaultRequestTimeout,
   }) async {
     if (method != 'GET' &&
         method != 'POST' &&
@@ -72,7 +82,13 @@ class ApiClient {
     if (bearerToken != null) {
       headers['Authorization'] = 'Bearer $bearerToken';
     }
-    final response = await _send(method, normalizedPath, headers, body);
+    final response = await _send(
+      method,
+      normalizedPath,
+      headers,
+      body,
+      timeout,
+    );
 
     if (response.statusCode == 401 &&
         bearerToken != null &&
@@ -85,6 +101,7 @@ class ApiClient {
           normalizedPath,
           headers,
           body,
+          timeout,
         );
         return _decodeResponse(retryResponse);
       }
@@ -98,6 +115,7 @@ class ApiClient {
     String path,
     Map<String, String> headers,
     Map<String, Object?>? body,
+    Duration timeout,
   ) async {
     try {
       final uri = _baseUri.resolve(path);
@@ -109,7 +127,7 @@ class ApiClient {
         'DELETE' => _client.delete(uri, headers: headers),
         _ => throw ArgumentError.value(method, 'method'),
       };
-      return await response.timeout(const Duration(seconds: 10));
+      return await response.timeout(timeout);
     } on TimeoutException {
       throw const ApiException('The request timed out.');
     } on http.ClientException {

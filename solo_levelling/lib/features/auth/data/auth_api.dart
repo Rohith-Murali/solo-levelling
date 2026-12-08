@@ -26,6 +26,7 @@ class AuthApi {
     final response = await _client.postJson(
       'auth/refresh',
       body: {'refreshToken': refreshToken},
+      timeout: const Duration(seconds: 60),
     );
     return _readSession(response);
   }

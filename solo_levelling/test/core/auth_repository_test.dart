@@ -91,6 +91,91 @@ void main() {
     expect(repository.accessToken, isNull);
     mockClient.close();
   });
+
+  test(
+    'does not retry a refresh after an ambiguous connection failure',
+    () async {
+      var refreshAttempts = 0;
+      final mockClient = MockClient((request) async {
+        refreshAttempts++;
+        throw http.ClientException('Connection timed out.', request.url);
+      });
+      final repository = AuthRepositoryImpl(
+        api: AuthApi(
+          ApiClient(
+            baseUri: Uri.parse('http://localhost:3000/api/'),
+            client: mockClient,
+          ),
+        ),
+        tokenStorage: _MemoryTokenStorage('refresh-token'),
+      );
+
+      await expectLater(
+        repository.restoreSession(),
+        throwsA(isA<ApiException>()),
+      );
+
+      expect(refreshAttempts, 1);
+      mockClient.close();
+    },
+  );
+
+  test('retries transient current-user reads without rotating again', () async {
+    var refreshAttempts = 0;
+    var currentUserAttempts = 0;
+    final mockClient = MockClient((request) async {
+      if (request.url.path == '/api/auth/refresh') {
+        refreshAttempts++;
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'user': {
+                'id': 'user-id',
+                'email': 'hunter@example.com',
+                'hasCharacter': false,
+              },
+              'accessToken': 'new-access-token',
+              'refreshToken': 'new-refresh-token',
+            },
+          }),
+          200,
+        );
+      }
+
+      currentUserAttempts++;
+      if (currentUserAttempts == 1) {
+        throw http.ClientException('Connection timed out.', request.url);
+      }
+      return http.Response(
+        jsonEncode({
+          'data': {
+            'user': {
+              'id': 'user-id',
+              'email': 'hunter@example.com',
+              'hasCharacter': false,
+            },
+          },
+        }),
+        200,
+      );
+    });
+    final repository = AuthRepositoryImpl(
+      api: AuthApi(
+        ApiClient(
+          baseUri: Uri.parse('http://localhost:3000/api/'),
+          client: mockClient,
+        ),
+      ),
+      tokenStorage: _MemoryTokenStorage('refresh-token'),
+    );
+
+    final user = await repository.restoreSession();
+
+    expect(user?.email, 'hunter@example.com');
+    expect(refreshAttempts, 1);
+    expect(currentUserAttempts, 2);
+    mockClient.close();
+  });
 }
 
 class _MemoryTokenStorage implements RefreshTokenStorage {

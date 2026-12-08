@@ -40,11 +40,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<AuthUser?> restoreSession() async {
+    final accessToken = await refreshAccessToken();
+    if (accessToken == null) return null;
+
     ApiException? lastTransientError;
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
-        final accessToken = await refreshAccessToken();
-        if (accessToken == null) return null;
         return await api.getCurrentUser(accessToken);
       } on ApiException catch (error) {
         if (error.statusCode == 401) {

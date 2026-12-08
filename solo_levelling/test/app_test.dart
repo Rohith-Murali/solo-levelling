@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -121,6 +122,27 @@ void main() {
       find.byKey(const ValueKey('register-confirm-password')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows the system connection screen while restoring a session', (
+    tester,
+  ) async {
+    final repository = _PendingRestoreAuthRepository();
+    final controller = AuthController(repository);
+    await tester.pumpWidget(
+      SoloLevelingApp(
+        authController: controller,
+        characterRepository: _FakeCharacterRepository(),
+        dashboardRepository: _FakeDashboardRepository(),
+      ),
+    );
+
+    expect(find.text('Connecting to System'), findsOneWidget);
+    expect(find.text('Establishing a secure connection...'), findsOneWidget);
+
+    repository.completeRestore();
+    await tester.pumpAndSettle();
+    expect(find.text('SYSTEM ACCESS'), findsOneWidget);
   });
 
   testWidgets('shows a server-unavailable state and retries restoration', (
@@ -691,6 +713,15 @@ class _UnavailableThenAvailableAuthRepository extends _FakeAuthRepository {
     }
     return null;
   }
+}
+
+class _PendingRestoreAuthRepository extends _FakeAuthRepository {
+  final Completer<AuthUser?> _restoreCompleter = Completer<AuthUser?>();
+
+  @override
+  Future<AuthUser?> restoreSession() => _restoreCompleter.future;
+
+  void completeRestore() => _restoreCompleter.complete(null);
 }
 
 class _FakeCharacterRepository implements CharacterRepository {
