@@ -10,6 +10,7 @@ class AuthApi {
     final response = await _client.postJson(
       'auth/register',
       body: {'email': email, 'password': password},
+      timeout: const Duration(seconds: 30),
     );
     return _readSession(response);
   }
@@ -18,6 +19,7 @@ class AuthApi {
     final response = await _client.postJson(
       'auth/login',
       body: {'email': email, 'password': password},
+      timeout: const Duration(seconds: 30),
     );
     return _readSession(response);
   }
